@@ -1,4 +1,8 @@
 events { worker_connections 1024; }
+# A reload (see scripts/start-nginx.sh) leaves the old worker processes serving
+# the connections they hold, such as websockets and uploads. After this time
+# they close what is still open and exit.
+worker_shutdown_timeout ${LONGHORN_UI_WORKER_SHUTDOWN_TIMEOUT};
 http {
     large_client_header_buffers 4 32k;
     server {
@@ -20,6 +24,10 @@ http {
         proxy_set_header   X-Forwarded-Host $http_host;
         proxy_set_header   X-Real-IP        $remote_addr;
         proxy_set_header   X-Forwarded-For  $proxy_add_x_forwarded_for;
+        # Sets the Authorization header to the token of the UI pod when one is
+        # mounted. Written by scripts/start-nginx.sh; it has to stay at this
+        # level, next to the other proxy_set_header directives.
+        include /var/config/nginx/api-auth.conf;
         proxy_next_upstream error timeout invalid_header http_500 http_502 http_503 http_504;
         proxy_max_temp_file_size 0;
         proxy_connect_timeout      90;
