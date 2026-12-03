@@ -29,6 +29,7 @@ buildx-machine:
 # - REPO: image repo, include $registry/$repo_path
 # - TAG: image tag
 # - TARGET_PLATFORMS: to be passed for buildx's --platform option
+# - IID_FILE: optional, path of the image ID file; the workflow reads the pushed image digest from it to sign the image
 # - IID_FILE_FLAG: options to generate image ID file
 .PHONY: workflow-image-build-push workflow-image-build-push-secure
 workflow-image-build-push: buildx-machine
