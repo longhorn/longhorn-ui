@@ -13,7 +13,7 @@ permissions:
 jobs:
   build_info:
     name: Collect build info
-    runs-on: ubuntu-latest
+    runs-on: cncf-ubuntu-16-64-x86
     outputs:
       version_major: ${{ steps.build_info.outputs.version_major }}
       version_minor: ${{ steps.build_info.outputs.version_minor }}
@@ -55,7 +55,7 @@ jobs:
 
   build_push_image:
     name: Build and push image
-    runs-on: ubuntu-latest
+    runs-on: cncf-ubuntu-16-64-x86
     needs: build_info
     if: ${{ (startsWith(github.ref, 'refs/heads/') || startsWith(github.ref, 'refs/tags/')) && github.repository == 'longhorn/longhorn-ui' }}
     permissions:
