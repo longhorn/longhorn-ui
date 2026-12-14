@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import { connect } from 'dva'
 import { Helmet } from 'react-helmet'
@@ -6,6 +6,7 @@ import { ConfigProvider } from 'antd'
 import enUS from 'antd/lib/locale-provider/en_US'
 import { Layout } from '../components'
 import { classnames, config } from '../utils'
+import { getClusterState, drawBadgedFavicon } from '../utils/favicon'
 
 const { Header, Bread, Footer, styles } = Layout
 
@@ -13,8 +14,27 @@ let blur = (bl) => {
   return bl ? 'lh-blur' : ''
 }
 
-const App = ({ children, dispatch, location, app }) => {
+const App = ({ children, dispatch, location, app, volume }) => {
   const { menuPopoverVisible, isNavbar } = app
+  const [faviconHref, setFaviconHref] = useState(config.logoSrc)
+  const clusterState = getClusterState(volume.data)
+
+  useEffect(() => {
+    let cancelled = false
+    if (clusterState) {
+      drawBadgedFavicon(config.logoSrc, clusterState).then((href) => {
+        if (!cancelled && href) {
+          setFaviconHref(href)
+        }
+      })
+    } else {
+      setFaviconHref(config.logoSrc)
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [clusterState])
+
   const headerProps = {
     location,
     menuPopoverVisible,
@@ -29,7 +49,7 @@ const App = ({ children, dispatch, location, app }) => {
       <div className={blur(app.blur)}>
         <Helmet>
           <title>Longhorn</title>
-          <link rel="icon" href={config.logoSrc} type="image/x-icon" />
+          <link rel="icon" href={faviconHref} type={faviconHref === config.logoSrc ? 'image/x-icon' : 'image/png'} />
         </Helmet>
         <div className={classnames(styles.layout, { [styles.fold]: true }, { [styles.withnavbar]: true })}>
           <div className={styles.main}>
@@ -51,8 +71,10 @@ const App = ({ children, dispatch, location, app }) => {
 App.propTypes = {
   children: PropTypes.element.isRequired,
   app: PropTypes.object,
+  volume: PropTypes.object,
   location: PropTypes.object,
   dispatch: PropTypes.func,
 }
 
-export default connect(({ app, loading }) => ({ app, loading: loading.models.app }))(App)
+export default connect(({ app, volume, loading }) => ({ app, volume, loading: loading.models.app }))(App)
+
