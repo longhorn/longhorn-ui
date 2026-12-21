@@ -1,16 +1,17 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { connect } from 'dva'
-import { Row, Col, Button, Progress, notification, Icon } from 'antd'
+import { Row, Button, Progress, notification, Icon } from 'antd'
 import CreateBackingImage from './CreateBackingImage'
 import BackingImageList from './BackingImageList'
 import DiskStateMapDetail from './DiskStateMapDetail'
 import CreateBackupBackingImageModal from './CreateBackupBackingImageModal'
-import { Filter } from '../../components/index'
+import { SearchBar } from '../../components/index'
 import BackingImageBulkActions from './BackingImageBulkActions'
 import UpdateMinCopiesCount from './UpdateMinCopiesCount'
 import BackupBackingImage from './BackupBackingImage'
-import { filterBackingImage } from './utils'
+import { searchList } from '../../utils/search'
+import { backingImageSearch } from './search'
 import { getBackupTargets } from '../../utils/backupTarget'
 import style from './BackingImage.less'
 
@@ -98,8 +99,6 @@ class BackingImage extends React.Component {
     const { data: volumeData } = this.props.volume
     const {
       data,
-      biSearchField,
-      biSearchValue,
       selected,
       nodeTags,
       diskTags,
@@ -121,7 +120,12 @@ class BackingImage extends React.Component {
     const v1DataEngineEnabled = settingsMap['v1-data-engine'] === 'true'
     const v2DataEngineEnabled = settingsMap['v2-data-engine'] === 'true'
     const defaultNumberOfReplicas = settingsMap['default-replica-count']
-    const backingImages = filterBackingImage(data, biSearchField, biSearchValue)
+    const { results: backingImages, searchBarProps } = searchList(backingImageSearch, data, {
+      location,
+      dispatch,
+      clearSelection: () => dispatch({ type: 'backingImage/changeSelection', payload: { selectedRows: [] } }),
+    })
+    backingImages.sort((a, b) => a.name.localeCompare(b.name))
     const volumeNameOptions = volumeData.map((volume) => volume.name)
     const backupTargets = getBackupTargets(backupTarget)
 
@@ -294,35 +298,6 @@ class BackingImage extends React.Component {
       diskStateMapDeleteLoading,
     }
 
-    const backingImageFilterProps = {
-      location,
-      defaultField: 'name',
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'uuid', name: 'UUID' },
-        { value: 'sourceType', name: 'Created From' },
-        { value: 'minNumberOfCopies', name: 'Minimum Copies' },
-        { value: 'nodeSelector', name: 'Node Tags' },
-        { value: 'diskSelector', name: 'Disk Tags' },
-      ],
-      createdFromOption: [
-        { value: 'download', name: 'download' },
-        { value: 'upload', name: 'upload' },
-        { value: 'export-from-volume', name: 'export-from-volume' },
-        { value: 'clone', name: 'clone' },
-        { value: 'restore', name: 'restore' },
-      ],
-      onSearch(filter) {
-        dispatch({
-          type: 'backingImage/setSearchFilter',
-          payload: {
-            biSearchField: filter.field,
-            biSearchValue: filter.value,
-          },
-        })
-      },
-    }
-
     const backingImageBulkActionsProps = {
       selectedRows,
       backupProps: this.props.backup,
@@ -371,14 +346,9 @@ class BackingImage extends React.Component {
     return (
       <div className="content-inner" style={{ display: 'flex', padding: 0, flexDirection: 'column', overflow: 'visible !important' }}>
         <div id="backingImageTable" style={{ height: '50%', padding: '8px 12px 0px' }}>
-          <Row gutter={24} style={{ marginBottom: 8 }}>
-            <Col lg={17} md={15} sm={24} xs={24}>
-              <BackingImageBulkActions {...backingImageBulkActionsProps} />
-            </Col>
-            <Col lg={7} md={9} sm={24} xs={24}>
-              <Filter key="biFilter" {...backingImageFilterProps} />
-            </Col>
-          </Row>
+          <SearchBar {...searchBarProps}>
+            <BackingImageBulkActions {...backingImageBulkActionsProps} />
+          </SearchBar>
           <Button className="out-container-button" size="large" type="primary" disabled={inUploadProgress || loading} onClick={addBackingImage}>
             Create Backing Image
           </Button>
@@ -393,6 +363,7 @@ class BackingImage extends React.Component {
         <BackupBackingImage
           className={style.backupBackingImage}
           location={location}
+          searchParam="backup-q"
           v1DataEngineEnabled={v1DataEngineEnabled}
           v2DataEngineEnabled={v2DataEngineEnabled}
         />

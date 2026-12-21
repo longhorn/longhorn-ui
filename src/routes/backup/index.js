@@ -23,7 +23,7 @@ function Backup({ dispatch, location, setting = {} }) {
       key: 'backing-image',
       label: 'Backing Image',
       content:
-        <BackupBackingImage persistFilterInURL location={location} v1DataEngineEnabled={v1DataEngineEnabled} v2DataEngineEnabled={v2DataEngineEnabled} />
+        <BackupBackingImage location={location} v1DataEngineEnabled={v1DataEngineEnabled} v2DataEngineEnabled={v2DataEngineEnabled} />
     }
   ]
   const defaultKey = tabs[0].key

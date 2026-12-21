@@ -1,31 +1,14 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { connect } from 'dva'
-import { Row, Col, Button } from 'antd'
-import { routerRedux } from 'dva/router'
-import queryString from 'query-string'
-import { Filter } from '../../components/index'
+import { Button } from 'antd'
+import { SearchBar } from '../../components/index'
 import CreateSnapshotGroupModal from './CreateSnapshotGroupModal'
 import SnapshotGroupList from './SnapshotGroupList'
 import SnapshotGroupBulkActions from './SnapshotGroupBulkActions'
 import C from '../../utils/constants'
-
-const filterDataByField = (data, field, value) => {
-  if (!field || !value) {
-    return data
-  }
-  switch (field) {
-    case 'name':
-      return data.filter((d) => d.name && d.name.includes(value.trim()))
-    case 'status':
-      return data.filter((d) => {
-        const phase = d.degraded ? 'Degraded' : (d.status?.phase || d.phase)
-        return phase === value
-      })
-    default:
-      return data
-  }
-}
+import { searchList } from '../../utils/search'
+import { snapshotGroupSearch } from './search'
 
 class SnapshotGroup extends React.Component {
   constructor(props) {
@@ -62,8 +45,11 @@ class SnapshotGroup extends React.Component {
     const {
       data, selectedRows, createModalVisible, createModalKey, createModalError, previewData, previewLoading,
     } = snapshotGroup
-    const { field, value } = queryString.parse(location.search)
-    const listData = filterDataByField(data, field, value)
+    const { results: listData, searchBarProps } = searchList(snapshotGroupSearch, data, {
+      location,
+      dispatch,
+      clearSelection: () => dispatch({ type: 'snapshotGroup/clearSelection' }),
+    })
     const volumeOptions = (volume?.data || []).map(item => item.name)
 
     const listProps = {
@@ -119,43 +105,11 @@ class SnapshotGroup extends React.Component {
       },
     }
 
-    const filterProps = {
-      location,
-      defaultField: 'name',
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'status', name: 'Status' },
-      ],
-      stateOption: [
-        { value: 'InProgress', name: 'InProgress' },
-        { value: 'Ready', name: 'Ready' },
-        { value: 'Failed', name: 'Failed' },
-        { value: 'Degraded', name: 'Degraded' },
-      ],
-      onSearch(filter) {
-        const { field: filterField, value: filterValue, stateValue } = filter
-        const keyword = filterField === 'status' ? stateValue : filterValue
-        if (filterField && keyword) {
-          dispatch(routerRedux.push({
-            pathname: '/snapshotGroup',
-            search: queryString.stringify({ field: filterField, value: keyword }),
-          }))
-        } else {
-          dispatch(routerRedux.push({ pathname: '/snapshotGroup' }))
-        }
-      },
-    }
-
     return (
       <div className="content-inner" style={{ display: 'flex', flexDirection: 'column', overflow: 'visible !important' }}>
-        <Row gutter={24} style={{ marginBottom: 8 }}>
-          <Col lg={{ span: 4 }} md={{ span: 6 }} sm={24} xs={24}>
-            <SnapshotGroupBulkActions {...bulkActionsProps} />
-          </Col>
-          <Col lg={{ offset: 13, span: 7 }} md={{ offset: 8, span: 10 }} sm={24} xs={24}>
-            <Filter {...filterProps} />
-          </Col>
-        </Row>
+        <SearchBar {...searchBarProps}>
+          <SnapshotGroupBulkActions {...bulkActionsProps} />
+        </SearchBar>
         <Button className="out-container-button" size="large" type="primary" disabled={loading} onClick={() => this.handleCreateOpen({})}>
           Create Snapshot Group
         </Button>

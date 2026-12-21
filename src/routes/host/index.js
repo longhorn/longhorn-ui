@@ -1,22 +1,21 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { routerRedux } from 'dva/router'
 import { connect } from 'dva'
-import queryString from 'query-string'
 import HostList from './HostList'
 import AddDisk from './AddDisk'
 import EditDisk from './EditDisk'
 import HostReplica from './HostReplica'
 import HostFilter from './HostFilter'
 import BulkEditNode from './BulkEditNode'
-import { filterNode, schedulableNode, unschedulableNode, schedulingDisabledNode, downNode, getNodeStatus, autoEvictingNode } from '../../utils/filter'
+import { getNodeStatus } from '../../utils/filter'
+import { searchList } from '../../utils/search'
+import { nodeSearch } from './search'
 
 function Host({ host, volume, setting, loading, dispatch, location }) {
   let hostList = null
   let hostFilter = null
   const { data, selected, modalVisible, replicaModalVisible, addDiskModalVisible, editDisksModalVisible, diskReplicaModalVisible, instanceManagerVisible, selectedHostRows, currentNode, editBulkNodesModalVisible } = host
   const { selectedDiskID, sorter, selectedReplicaRows, selectedReplicaRowKeys, replicaModalDeleteDisabled, replicaModalDeleteLoading } = host
-  const { field, value, stateValue } = queryString.parse(location.search)
   const volumeList = volume.data
   const storageOverProvisioningPercentage = setting.data.find(item => item.id === 'storage-over-provisioning-percentage')
   const minimalSchedulingQuotaWarning = setting.data.find(item => item.id === 'minimal-scheduling-quota-warning') || { value: '90' }
@@ -71,20 +70,11 @@ function Host({ host, volume, setting, loading, dispatch, location }) {
     return {}
   }
 
-  const nodeFilterMap = {
-    schedulable: schedulableNode,
-    unschedulable: unschedulableNode,
-    autoEvicting: autoEvictingNode,
-    schedulingDisabled: schedulingDisabledNode,
-    down: downNode,
-  }
-
-  let nodes = data
-  if (field && field === 'status' && nodeFilterMap[stateValue]) {
-    nodes = nodeFilterMap[stateValue](data)
-  } else if (field && value && field !== 'status') {
-    nodes = filterNode(data, field, value)
-  }
+  const { results: nodes, searchBarProps } = searchList(nodeSearch, data, {
+    location,
+    dispatch,
+    clearSelection: () => dispatch({ type: 'host/changeSelection', payload: { selectedHostRows: [] } }),
+  })
 
   const addDiskModalProps = {
     item: {},
@@ -316,43 +306,14 @@ function Host({ host, volume, setting, loading, dispatch, location }) {
   }
 
   const hostFilterProps = {
-    location,
-    defaultField: 'name',
+    searchBarProps,
     selectedHostRows,
     dispatch,
-    stateOption: [
-      { value: 'schedulable', name: 'Schedulable' },
-      { value: 'unschedulable', name: 'Unschedulable' },
-      { value: 'autoEvicting', name: 'AutoEvicting' },
-      { value: 'schedulingDisabled', name: 'Disabled' },
-      { value: 'down', name: 'Down' },
-    ],
-    fieldOption: [
-      { value: 'name', name: 'Name' },
-      { value: 'status', name: 'Status' },
-      { value: 'NodeTag', name: 'Node Tag' },
-      { value: 'DiskTag', name: 'Disk Tag' },
-    ],
     expandAll() {
       hostList && hostList.expandAll()
     },
     collapseAll() {
       hostList && hostList.collapseAll()
-    },
-    onSearch(filter) {
-      const { field: filterField, value: filterValue, stateValue: filterStateValue } = filter
-      filterField && (filterValue || filterStateValue) ? dispatch(routerRedux.push({
-        pathname: '/node',
-        search: queryString.stringify({
-          ...queryString.parse(location.search),
-          field: filterField,
-          value: filterValue,
-          stateValue: filterStateValue,
-        }),
-      })) : dispatch(routerRedux.push({
-        pathname: '/node',
-        search: queryString.stringify({}),
-      }))
     },
   }
 

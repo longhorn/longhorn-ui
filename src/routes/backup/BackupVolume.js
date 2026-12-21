@@ -1,41 +1,31 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { connect } from 'dva'
-import { routerRedux } from 'dva/router'
-import { Row, Col, Modal, Descriptions } from 'antd'
+import { Modal, Descriptions } from 'antd'
 import BackupVolumeList from './BackupVolumeList'
-import queryString from 'query-string'
 import RestoreBackupModal from './RestoreBackupModal'
 import BulkRestoreBackupModal from './BulkRestoreBackupModal'
 import CreateStandbyVolumeModal from './CreateStandbyVolumeModal'
 import BulkCreateStandbyVolumeModal from './BulkCreateStandbyVolumeModal'
-import { Filter } from '../../components/index'
+import { SearchBar } from '../../components/index'
 import BackupBulkActions from './BackupBulkActions'
 import WorkloadDetailModal from '../volume/WorkloadDetailModal'
+import { searchList } from '../../utils/search'
+import { backupVolumeSearch } from './search'
 import styles from './BackupVolume.less'
 
 const { confirm, info } = Modal
 
-const filterBackupVolumes = (backupVolumes, field, value) => {
-  if (!field || !value) {
-    return backupVolumes
-  }
-
-  return backupVolumes.filter(vol => {
-    if (vol[field]) {
-      return vol[field].toLowerCase().includes(value.toLowerCase())
-    } else {
-      return false
-    }
-  })
-}
 function BackupVolume({ backup, loading, setting, backingImage, dispatch, location }) {
   location.search = location.search || ''
   // currentItem || currentBackupVolume. The currentItem was a wrong decision at the beginning of the design. It was originally to simplify the transfer of attributes without complete assignment.
   // When backup supports ws, currentItem will be refactored to currentBackupVolume
-  const { backupVolumes, sorter, backupFilterKey, currentItem, restoreBackupModalKey, createVolumeStandModalKey, bulkCreateVolumeStandModalKey, createVolumeStandModalVisible, bulkCreateVolumeStandModalVisible, lastBackupUrl, blockSize, size, restoreBackupModalVisible, selectedRows, previousChecked, tagsLoading, nodeTags, diskTags, volumeName, backupVolumesForBulkCreate, workloadDetailModalVisible, WorkloadDetailModalKey, workloadDetailModalItem, currentBackupVolume } = backup
-  const { field, value } = queryString.parse(location.search)
-  const backupVolumesData = filterBackupVolumes(backupVolumes, field, value)
+  const { backupVolumes, sorter, currentItem, restoreBackupModalKey, createVolumeStandModalKey, bulkCreateVolumeStandModalKey, createVolumeStandModalVisible, bulkCreateVolumeStandModalVisible, lastBackupUrl, blockSize, size, restoreBackupModalVisible, selectedRows, previousChecked, tagsLoading, nodeTags, diskTags, volumeName, backupVolumesForBulkCreate, workloadDetailModalVisible, WorkloadDetailModalKey, workloadDetailModalItem, currentBackupVolume } = backup
+  const { results: backupVolumesData, searchBarProps } = searchList(backupVolumeSearch, backupVolumes, {
+    location,
+    dispatch,
+    clearSelection: () => dispatch({ type: 'backup/clearSelection' }),
+  })
   const settings = setting.data
   const backingImages = backingImage.data
   const defaultReplicaCountSetting = settings.find(s => s.id === 'default-replica-count')
@@ -152,29 +142,6 @@ function BackupVolume({ backup, loading, setting, backingImage, dispatch, locati
       },
     },
     sorter,
-  }
-
-  const volumeFilterProps = {
-    location,
-    defaultField: 'volumeName',
-    fieldOption: [
-      { value: 'volumeName', name: 'Name' },
-      { value: 'backupTargetName', name: 'Backup Target' },
-    ],
-    onSearch(filter) {
-      const { field: filterField, value: filterValue } = filter
-      filter && filterField && filterValue ? dispatch(routerRedux.push({
-        pathname: '/backup',
-        search: queryString.stringify({
-          ...queryString.parse(location.search),
-          field: filterField,
-          value: filterValue,
-        }),
-      })) : dispatch(routerRedux.push({
-        pathname: '/backup',
-        search: queryString.stringify({}),
-      }))
-    },
   }
 
   const bulkRestoreBackupModalProps = {
@@ -332,14 +299,9 @@ function BackupVolume({ backup, loading, setting, backingImage, dispatch, locati
 
   return (
     <div className={styles.container}>
-      <Row gutter={24}>
-        <Col lg={18} md={16} sm={24} xs={24}>
-          <BackupBulkActions {...backupBulkActionsProps} />
-        </Col>
-        <Col lg={6} md={8} sm={24} xs={24}>
-          <Filter key={backupFilterKey} {...volumeFilterProps} />
-        </Col>
-      </Row>
+      <SearchBar {...searchBarProps}>
+        <BackupBulkActions {...backupBulkActionsProps} />
+      </SearchBar>
       <BackupVolumeList {...backupVolumesProps} />
       { restoreBackupModalVisible && currentItem.length === 1 && <RestoreBackupModal key={restoreBackupModalKey} {...restoreBackupModalProps} />}
       { restoreBackupModalVisible && currentItem.length > 1 && <BulkRestoreBackupModal key={restoreBackupModalKey} {...bulkRestoreBackupModalProps} />}

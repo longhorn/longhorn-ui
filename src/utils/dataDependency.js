@@ -241,7 +241,20 @@ export function getDataDependency(pathName) {
   return null
 }
 
+let queryPaused = false
+
+/** Change the URL without querying the data of the page again */
+export function navigateWithoutQuery(navigate) {
+  queryPaused = true
+  try {
+    navigate()
+  } finally {
+    queryPaused = false
+  }
+}
+
 export function enableQueryData(pathName, ns) {
+  if (queryPaused) return false
   let canQueryData = false
   // Determining whether other dependencies model need to request data
   if (Object.keys(httpDataDependency).some((key) => pathName.startsWith(key)

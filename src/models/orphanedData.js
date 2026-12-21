@@ -27,7 +27,7 @@ export default {
       payload = {},
     }, { call, put }) {
       let { data } = yield call(query)
-      const { records = [], hash, field, value } = payload
+      const { records = [], hash } = payload
 
       const deletedOrphanNames = records.map(item => item.name)
       const orphanTypeFilter = hash?.substring(1)
@@ -41,25 +41,6 @@ export default {
         const isDeleted = deletedOrphanNames.includes(orphan.name)
         return isMatchingType && !isDeleted
       })
-
-      // front-end filtering
-      if (field && value) {
-        const fieldMap = {
-          node: item => item.nodeID?.includes(value),
-          diskPath: item => item.parameters?.DiskPath?.includes(value),
-          diskName: item => item.parameters?.DiskName?.includes(value),
-          directoryName: item => item.parameters?.DataName?.includes(value),
-          instanceName: item => item.parameters?.InstanceName?.includes(value),
-          instanceManager: item => item.parameters?.instanceManager?.includes(value),
-          orphanType: item => item.orphanType?.includes(value),
-          dataEngine: item => item.dataEngine?.includes(value),
-        }
-
-        const filterFn = fieldMap[field]
-        if (filterFn) {
-          data = data.filter(filterFn)
-        }
-      }
 
       yield put({ type: 'setState', payload: { data } })
     },

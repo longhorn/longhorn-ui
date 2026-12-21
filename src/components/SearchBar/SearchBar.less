@@ -1,0 +1,151 @@
+@import '../../assets/styles/vars.less';
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 0 24px;
+}
+
+.actions {
+  margin-right: auto;
+}
+
+.searchBar {
+  position: relative;
+  display: flex;
+  flex: 1 1 360px;
+  align-items: center;
+  max-width: 640px;
+  height: 40px;
+  margin-bottom: 8px;
+  padding: 0 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  background-color: #fff;
+
+  &:focus-within {
+    border-color: @color-primary;
+    box-shadow: 0 0 0 1px @color-primary;
+  }
+}
+
+.searchIcon {
+  margin-right: 8px;
+  color: @color-text;
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+
+  input,
+  .highlight {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: normal;
+    line-height: 38px;
+    white-space: pre;
+  }
+
+  input {
+    position: relative;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: @color-text;
+
+    &::placeholder {
+      color: #a6a6a6;
+    }
+  }
+}
+
+.highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: @color-text;
+}
+
+// No horizontal padding: it would shift the text away from the caret
+.value {
+  padding: 3px 0;
+  border-radius: 3px;
+  background-color: #e1f0fa;
+  color: @color-primary;
+}
+
+.count {
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background-color: #ecf0f1;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.clear {
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #8c8c8c;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    color: @color-text;
+  }
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 1050;
+  top: 100%;
+  left: -1px;
+  min-width: 320px;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  border-radius: 4px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    line-height: 22px;
+    cursor: pointer;
+
+    &:hover,
+    &.active {
+      background-color: #ebf2f6;
+    }
+  }
+}
+
+.label {
+  flex: 1;
+  margin-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hint {
+  color: #8c8c8c;
+  font-size: 12px;
+}

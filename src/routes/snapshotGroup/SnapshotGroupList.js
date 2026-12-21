@@ -5,20 +5,13 @@ import { LinkTo } from '../../components'
 import SnapshotGroupActions from './SnapshotGroupActions'
 import { pagination } from '../../utils/page'
 import { formatDate } from '../../utils/formatDate'
+import { getPhase } from './search'
 
 export const phaseTextColor = {
   Ready: '#27ae60',
   InProgress: '#337ab7',
   Failed: '#e74c3c',
   Degraded: '#f0ad4e',
-}
-
-function getPhase(record = {}) {
-  // Degraded is a condition on a Ready group; surface it as the visible status.
-  if (record.degraded) {
-    return 'Degraded'
-  }
-  return record.status?.phase || record.phase || 'InProgress'
 }
 
 function getMemberProgress(record = {}) {

@@ -1,13 +1,12 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import { connect } from 'dva'
-import { Row, Col } from 'antd'
-import { routerRedux } from 'dva/router'
-import queryString from 'query-string'
-import { Filter } from '../../components/index'
+import { SearchBar } from '../../components/index'
 import InstanceManagerList from './InstanceManagerList'
 import RefCountVolumeModal from './RefCountVolumeModal'
 import C from '../../utils/constants'
+import { searchList } from '../../utils/search'
+import { instanceManagerSearch } from './search'
 
 class InstanceManager extends React.Component {
   constructor(props) {
@@ -60,35 +59,10 @@ class InstanceManager extends React.Component {
       return item
     })
 
-    const instanceManagerFilterProps = {
-      location,
-      defaultField: 'name',
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'nodeID', name: 'Node' },
-        { value: 'managerType', name: 'Type' },
-        { value: 'currentState', name: 'State' },
-        { value: 'image', name: 'Instance Manager Image' },
-      ],
-      onSearch(filter) {
-        const { field: filterField, value: filterValue } = filter
-
-        filterField && (filterValue) ? dispatch(routerRedux.push({
-          pathname: '/instanceManager',
-          search: queryString.stringify({
-            ...queryString.parse(location.search),
-            field: filterField,
-            value: filterValue,
-          }),
-        })) : dispatch(routerRedux.push({
-          pathname: '/instanceManager',
-          search: queryString.stringify({}),
-        }))
-      },
-    }
+    const { results, searchBarProps } = searchList(instanceManagerSearch, data, { location, dispatch })
 
     const InstanceManagerListProps = {
-      dataSource: data,
+      dataSource: results,
       height: this.state.height,
       loading,
       showRefCountVolumeModal: (volumes) => {
@@ -117,11 +91,7 @@ class InstanceManager extends React.Component {
 
     return (
       <div className="content-inner" style={{ display: 'flex', flexDirection: 'column', overflow: 'visible !important' }}>
-        <Row gutter={24}>
-          <Col lg={{ offset: 18, span: 6 }} md={{ offset: 16, span: 8 }} sm={24} xs={24} className="filter-input">
-            <Filter {...instanceManagerFilterProps} />
-          </Col>
-        </Row>
+        <SearchBar {...searchBarProps} />
         <InstanceManagerList {...InstanceManagerListProps} />
         {this.state.refCountVolumeModalVisible && <RefCountVolumeModal key={this.state.refCountVolumeModalKey} {...RefCountVolumeModalProps} />}
       </div>

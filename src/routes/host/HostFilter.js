@@ -1,7 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { Row, Col, Button } from 'antd'
-import { Filter } from '../../components/index'
+import { Button } from 'antd'
+import { SearchBar } from '../../components/index'
 import HostBulkActions from './HostBulkActions'
 
 class HostFilter extends React.Component {
@@ -76,39 +76,21 @@ class HostFilter extends React.Component {
   }
 
   render() {
-    const { location, onSearch, stateOption, fieldOption, selectedHostRows, defaultField } = this.props
-    const searchGroupProps = {
-      location,
-      defaultField,
-      stateOption,
-      fieldOption,
-      onSearch: (value) => {
-        onSearch(value)
-      },
-    }
+    const { searchBarProps, selectedHostRows } = this.props
 
     return (
-      <Row gutter={24}>
-        <Col lg={16} md={14} sm={24} xs={24}>
-          <div style={{ display: 'flex' }}>
-            <Button size="large" type="primary" onClick={() => this.toggleExpand()}>{this.state.isAllExpanded ? 'Collapse' : 'Expand'} All</Button>
-            <HostBulkActions {...this.state.HostBulkActionsProps} commandKeyDown={this.state.commandKeyDown} selectedRows={selectedHostRows} />
-          </div>
-        </Col>
-        <Col lg={8} md={10} sm={24} xs={24}>
-          <Filter {...searchGroupProps} />
-        </Col>
-      </Row>
+      <SearchBar {...searchBarProps}>
+        <div style={{ display: 'flex' }}>
+          <Button size="large" type="primary" onClick={() => this.toggleExpand()}>{this.state.isAllExpanded ? 'Collapse' : 'Expand'} All</Button>
+          <HostBulkActions {...this.state.HostBulkActionsProps} commandKeyDown={this.state.commandKeyDown} selectedRows={selectedHostRows} />
+        </div>
+      </SearchBar>
     )
   }
 }
 
 HostFilter.propTypes = {
-  onSearch: PropTypes.func,
-  location: PropTypes.object,
-  defaultField: PropTypes.string,
-  stateOption: PropTypes.array,
-  fieldOption: PropTypes.array,
+  searchBarProps: PropTypes.object,
   selectedHostRows: PropTypes.array,
   selectedRows: PropTypes.array,
   expandAll: PropTypes.func,

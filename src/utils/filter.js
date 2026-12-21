@@ -73,10 +73,6 @@ export function schedulingDisabledNode(data) { return data.filter(node => isDisa
 // Node is not ready by condition.
 export function downNode(data) { return data.filter(node => isDown(node)) }
 
-function filterData(data, field, value) {
-  return data.filter(item => (item[field] || '').toLowerCase().indexOf(value.toLowerCase()) > -1)
-}
-
 function validReplicas(replicas) {
   return replicas.filter(item => item.failedAt === '')
 }
@@ -129,66 +125,4 @@ export function isVolumeRelicaRedundancy(volume) {
     return total
   }, {})
   return Object.keys(volumeNodeReplicas).length === numberOfReplicas
-}
-
-export function filterVolume(data, field, value) {
-  if (field === 'host') {
-    return data.filter(item => item.controllers.some(c => c.hostId.indexOf(value) > -1))
-  }
-  if (field === 'replicaNodeRedundancy') {
-    if (value === 'no') {
-      return data.filter(item => isVolumeReplicaNotRedundancy(item))
-    } else if (value === 'yes') {
-      return data.filter(item => isVolumeRelicaRedundancy(item))
-    } else if (value === 'limited') {
-      return data.filter(item => isVolumeRelicaLimited(item))
-    }
-    return data
-  }
-  if (field === 'namespace') {
-    return data.filter(item => item && item.kubernetesStatus && item.kubernetesStatus.namespace.indexOf(value) > -1)
-  }
-
-  if (field === 'pvName') {
-    return data.filter(item => item && item.kubernetesStatus && item.kubernetesStatus.pvName.indexOf(value) > -1)
-  }
-
-  if (field === 'pvcName') {
-    return data.filter(item => item && item.kubernetesStatus && item.kubernetesStatus.pvcName.indexOf(value) > -1)
-  }
-
-  if (field === 'DiskTag') {
-    return data.filter(item => (item.diskSelector || []).some((ele) => ele.toLowerCase().indexOf(value.toLowerCase()) > -1))
-  }
-
-  if (field === 'NodeTag') {
-    return data.filter(item => (item.nodeSelector || []).some((ele) => ele.toLowerCase().indexOf(value.toLowerCase()) > -1))
-  }
-
-  return filterData(data, field, value)
-}
-
-export function filterNode(data, field, value) {
-  if (field === 'DiskTag') {
-    data.forEach((item) => {
-      item.diskTagsFrontEnd = []
-      if (item.disks) {
-        (Object.keys(item.disks) || []).forEach((key) => {
-          (item.disks[key].tags || []).forEach((tag) => {
-            item.diskTagsFrontEnd.push(tag)
-          })
-        })
-      }
-    })
-
-    return data.filter(item => (item.diskTagsFrontEnd || []).some((ele) => ele.toLowerCase().indexOf(value.toLowerCase()) > -1))
-  } else if (field === 'NodeTag') {
-    return data.filter(item => (item.tags || []).some((ele) => ele.toLowerCase().indexOf(value.toLowerCase()) > -1))
-  } else {
-    return filterData(data, field, value)
-  }
-}
-
-export function filterEngineImage(data, field, value) {
-  return filterData(data, field, value)
 }

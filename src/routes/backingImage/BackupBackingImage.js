@@ -1,15 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react'
 import PropTypes from 'prop-types'
 import { connect } from 'dva'
-import { Row, Col } from 'antd'
 import cx from 'classnames'
-import queryString from 'query-string'
-import { routerRedux } from 'dva/router'
-import { Filter } from '../../components/index'
+import { SearchBar } from '../../components/index'
 import BackupBackingImageList from './BackupBackingImageList'
 import BackupBackingImageBulkActions from './BackupBackingImageBulkActions'
 import RestoreBackupBackingImageModal from './RestoreBackupBackingImageModal'
-import { filterBackupBackingImage } from './utils'
+import { searchList } from '../../utils/search'
+import { backupBackingImageSearch } from './search'
 import styles from './BackupBackingImage.less'
 
 function BackupBackingImage({
@@ -18,17 +16,13 @@ function BackupBackingImage({
   dispatch,
   location = {},
   className,
-  persistFilterInURL = false,
+  searchParam = 'q',
   v1DataEngineEnabled = true,
   v2DataEngineEnabled = false
 }) {
-  const { pathname, hash, search } = location
-
   const containerRef = useRef(null)
   const actionBarRef = useRef(null)
   const [tableBodyHeight, setTableBodyHeight] = useState(0)
-  const [bbiSearchField, setBbiSearchField] = useState('')
-  const [bbiSearchValue, setBbiSearchValue] = useState('')
 
   // calculate table body height
   useEffect(() => {
@@ -53,14 +47,6 @@ function BackupBackingImage({
     }
   }, [])
 
-  // get search filter from URL query params
-  useEffect(() => {
-    const { field = '', value = '' } = queryString.parse(search) || {}
-
-    setBbiSearchField(field)
-    setBbiSearchValue(value)
-  }, [search])
-
   const {
     bbiSelectedRows,
     bbiData = [],
@@ -68,7 +54,12 @@ function BackupBackingImage({
     restoreBackupBackingImageModalVisible,
   } = backingImage
 
-  const backupBackingImage = filterBackupBackingImage(bbiData, bbiSearchField, bbiSearchValue)
+  const { results: backupBackingImage, searchBarProps } = searchList(backupBackingImageSearch, bbiData, {
+    location,
+    dispatch,
+    param: searchParam,
+    clearSelection: () => dispatch({ type: 'backingImage/changeSelection', payload: { bbiSelectedRows: [] } }),
+  })
 
   const backupBackingImageBulkActionsProps = {
     bbiSelectedRows,
@@ -77,36 +68,6 @@ function BackupBackingImage({
         type: 'backingImage/bulkDeleteBackupBackingImage',
         payload: records,
       })
-    },
-  }
-
-  const backupBackingImageFilterProps = {
-    location,
-    defaultField: 'name',
-    fieldOption: [
-      { value: 'name', name: 'Name' },
-      { value: 'state', name: 'State' },
-      { value: 'url', name: 'URL' },
-      { value: 'backupTargetName', name: 'Backup Target' },
-    ],
-    onSearch(filter) {
-      const { field, value } = filter
-
-      if (persistFilterInURL) {
-        const trimmedValue = value?.trim()
-        const params = (field && trimmedValue)
-          ? { ...queryString.parse(search), field, value: trimmedValue }
-          : {}
-
-        dispatch(routerRedux.push({
-          pathname,
-          hash,
-          search: queryString.stringify(params)
-        }))
-      } else {
-        setBbiSearchField(filter.field)
-        setBbiSearchValue(filter.value)
-      }
     },
   }
 
@@ -166,14 +127,9 @@ function BackupBackingImage({
     <>
       <div id="backupBackingImageTable" ref={containerRef} className={cx(styles.container, className)}>
         <div ref={actionBarRef} className={styles.row}>
-          <Row gutter={24}>
-            <Col lg={17} md={15} sm={24} xs={24}>
-              <BackupBackingImageBulkActions {...backupBackingImageBulkActionsProps} />
-            </Col>
-            <Col lg={7} md={9} sm={24} xs={24}>
-              <Filter key="bbiFilter" {...backupBackingImageFilterProps} />
-            </Col>
-          </Row>
+          <SearchBar {...searchBarProps}>
+            <BackupBackingImageBulkActions {...backupBackingImageBulkActionsProps} />
+          </SearchBar>
         </div>
         <BackupBackingImageList {...backupBackingImageListProps} />
       </div>
@@ -188,7 +144,7 @@ BackupBackingImage.propTypes = {
   location: PropTypes.object,
   dispatch: PropTypes.func,
   className: PropTypes.string,
-  persistFilterInURL: PropTypes.bool,
+  searchParam: PropTypes.string,
   v1DataEngineEnabled: PropTypes.bool,
   v2DataEngineEnabled: PropTypes.bool,
 }

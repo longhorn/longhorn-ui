@@ -1,42 +1,16 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { routerRedux } from 'dva/router'
 import { connect } from 'dva'
-import { Filter } from '../../components/index'
-import { Row, Col, Button } from 'antd'
+import { SearchBar } from '../../components/index'
+import { Button } from 'antd'
 import CreateBackupTargetModal from './CreateBackupTargetModal'
 import EditBackupTargetModal from './EditBackupTargetModal'
 import BackupTargetList from './BackupTargetList'
 import BackupTargetBulkActions from './BackupTargetBulkActions'
 import { timeDurationStrToInt } from '../../utils/formatter'
-import queryString from 'query-string'
 import C from '../../utils/constants'
-
-const filterDataByField = (backupTargetData, field, value) => {
-  if (!field) {
-    return backupTargetData
-  }
-  let result = backupTargetData
-  switch (field) {
-    case 'name':
-    case 'backupTargetURL':
-    case 'credentialSecret':
-    case 'pollInterval':
-      result = backupTargetData.filter((d) => (value ? d[`${field}`].includes(value?.trim()) : true))
-      break
-    case 'available': {
-      result = backupTargetData.filter((d) => {
-        if (value === 'available') return d[`${field}`] === true
-        if (value === 'error') return d[`${field}`] === false
-        return true
-      })
-      break
-    }
-    default:
-      break
-  }
-  return result
-}
+import { searchList } from '../../utils/search'
+import { backupTargetSearch } from './search'
 
 class BackupTarget extends React.Component {
   constructor(props) {
@@ -93,9 +67,11 @@ class BackupTarget extends React.Component {
     const { dispatch, loading, location } = this.props
     const { createBackupTargetModalVisible, editBackupTargetModalVisible, selectedEditRow } = this.state
     const { data, selectedRows } = this.props.backupTarget
-    const { field, value } = queryString.parse(this.props.location.search)
-
-    const backupTargetData = filterDataByField(data, field, value)
+    const { results: backupTargetData, searchBarProps } = searchList(backupTargetSearch, data, {
+      location,
+      dispatch,
+      clearSelection: () => dispatch({ type: 'backupTarget/clearSelection' }),
+    })
 
     const backupTargetListProps = {
       dataSource: backupTargetData,
@@ -132,7 +108,7 @@ class BackupTarget extends React.Component {
         readOnly: false,
         default: false,
       },
-      allBackupTargetsName: backupTargetData.map(item => item.name),
+      allBackupTargetsName: data.map(item => item.name),
       visible: createBackupTargetModalVisible,
       onOk: (newBackupTarget) => {
         dispatch({
@@ -170,50 +146,11 @@ class BackupTarget extends React.Component {
       },
     }
 
-    const backupTargetFilterProps = {
-      location,
-      defaultField: 'name',
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'backupTargetURL', name: 'URL' },
-        { value: 'credentialSecret', name: 'Credential Secret' },
-        { value: 'pollInterval', name: 'Poll Interval' },
-        { value: 'available', name: 'Status' },
-      ],
-      availableOption: [
-        { value: 'available', name: 'Available' },
-        { value: 'error', name: 'Error' },
-      ],
-      onSearch(filter) {
-        const { field: filterField, value: filterValue } = filter
-        if (filterField && filterValue) {
-          const queryStringObj = { field: filterField }
-          if (['name', 'backupTargetURL', 'credentialSecret', 'pollInterval', 'available'].includes(filterField) && filterValue) {
-            queryStringObj.value = filterValue
-          }
-          dispatch(routerRedux.push({
-            pathname: '/backupTarget',
-            search: queryString.stringify(queryStringObj),
-          }))
-        } else {
-          dispatch(routerRedux.push({
-            pathname: '/backupTarget',
-            search: queryString.stringify({}),
-          }))
-        }
-      },
-    }
-
     return (
       <div className="content-inner" style={{ display: 'flex', flexDirection: 'column', overflow: 'visible !important' }}>
-        <Row gutter={24} style={{ marginBottom: 8 }}>
-          <Col lg={{ span: 4 }} md={{ span: 6 }} sm={24} xs={24}>
-            <BackupTargetBulkActions {...backupTargetBulkActionsProps} />
-          </Col>
-          <Col lg={{ offset: 13, span: 7 }} md={{ offset: 8, span: 10 }} sm={24} xs={24}>
-            <Filter {...backupTargetFilterProps} />
-          </Col>
-        </Row>
+        <SearchBar {...searchBarProps}>
+          <BackupTargetBulkActions {...backupTargetBulkActionsProps} />
+        </SearchBar>
         <Button className="out-container-button" size="large" type="primary" disabled={loading} onClick={() => this.handleCreateModalOpen()}>
           Create Backup Target
         </Button>

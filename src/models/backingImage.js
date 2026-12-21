@@ -43,8 +43,6 @@ export default {
     diskStateMapDeleteLoading: false,
     selectedDiskStateMapRows: [],
     selectedDiskStateMapRowKeys: [],
-    biSearchField: '',
-    biSearchValue: '',
     biSocketStatus: 'closed',
     bbiSocketStatus: 'closed',
   },
@@ -302,12 +300,6 @@ export default {
   },
   reducers: {
     queryBackingImage(state, action) {
-      return {
-        ...state,
-        ...action.payload,
-      }
-    },
-    setSearchFilter(state, action) {
       return {
         ...state,
         ...action.payload,

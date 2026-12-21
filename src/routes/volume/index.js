@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { connect } from 'dva'
 import { routerRedux } from 'dva/router'
 import moment from 'moment'
-import { Row, Col, Button, Modal, Alert } from 'antd'
+import { Button, Modal, Alert } from 'antd'
 import queryString from 'query-string'
 import VolumeList from './VolumeList'
 import BulkCloneVolumeModal from './BulkCloneVolumeModal'
@@ -43,7 +43,7 @@ import UpdateReplicaRebuildingBandwidthLimitModal from './UpdateReplicaRebuildin
 import UpdateUblkParamsModal from './UpdateUblkParamsModal'
 import RebuildConcurrentSyncLimitModal from './RebuildConcurrentSyncLimitModal'
 import Salvage from './Salvage'
-import { Filter, ExpansionErrorDetail } from '../../components/index'
+import { ExpansionErrorDetail, SearchBar } from '../../components/index'
 import { isRestoring } from './helper'
 import VolumeBulkActions from './VolumeBulkActions'
 import CreateSnapshotGroupModal from '../snapshotGroup/CreateSnapshotGroupModal'
@@ -75,7 +75,8 @@ import {
   getUblkParamsModalProps,
   getRebuildConcurrentSyncLimitModalProps
 } from './helper'
-import { healthyVolume, inProgressVolume, degradedVolume, detachedVolume, faultedVolume, filterVolume, isVolumeImageUpgradable, isVolumeSchedule } from '../../utils/filter'
+import { searchList } from '../../utils/search'
+import { volumeSearch } from './search'
 import C from '../../utils/constants'
 import { hasReadyBackingDisk } from '../../utils/status'
 import { getBackupTargets } from '../../utils/backupTarget'
@@ -243,7 +244,6 @@ class Volume extends React.Component {
     const backupTargets = getBackupTargets(this.props.backupTarget)
     const { backupTargetAvailable, backupTargetMessage } = this.props.backup
     const recurringJobData = this.props.recurringJob.data
-    const { field, value, stateValue, nodeRedundancyValue, engineImageUpgradableValue, scheduleValue, pvStatusValue, revisionCounterValue } = queryString.parse(this.props.location.search)
     const settings = this.props.setting.data
     const defaultReplicaCountSetting = settings.find(s => s.id === 'default-replica-count')
     const defaultDataLocalitySetting = settings.find(s => s.id === 'default-data-locality')
@@ -273,53 +273,12 @@ class Volume extends React.Component {
     const v1DataEngineEnabled = v1DataEngineEnabledSetting?.value === 'true'
     const v2DataEngineEnabled = v2DataEngineEnabledSetting?.value === 'true'
 
-    const volumeFilterMap = {
-      healthy: healthyVolume,
-      inProgress: inProgressVolume,
-      degraded: degradedVolume,
-      detached: detachedVolume,
-      faulted: faultedVolume,
-    }
-    let volumes = data
-    // TODO: extract these filter functions to a separate file
-    if (field && field === 'status' && volumeFilterMap[stateValue]) {
-      volumes = volumeFilterMap[stateValue](volumes)
-    } else if (field && field === 'engineImageUpgradable') {
-      const defaultImage = engineImages.find(image => image.default === true)
-      if (engineImageUpgradableValue === 'yes') {
-        volumes = volumes.filter(item => isVolumeImageUpgradable(item, defaultImage))
-      } else if (engineImageUpgradableValue === 'no') {
-        volumes = volumes.filter(item => !isVolumeImageUpgradable(item, defaultImage))
-      }
-    } else if (field && field === 'schedule') {
-      if (scheduleValue === 'yes') {
-        volumes = volumes.filter(item => isVolumeSchedule(item))
-      } else if (scheduleValue === 'no') {
-        volumes = volumes.filter(item => !isVolumeSchedule(item))
-      }
-    } else if (field && field === 'pvStatus') {
-      if (pvStatusValue === 'available') {
-        volumes = volumes.filter(item => item.kubernetesStatus && item.kubernetesStatus.pvStatus === 'Available')
-      } else if (pvStatusValue === 'none') {
-        volumes = volumes.filter(item => item.kubernetesStatus && item.kubernetesStatus.pvStatus === '')
-      } else if (pvStatusValue === 'bound') {
-        volumes = volumes.filter(item => item.kubernetesStatus && item.kubernetesStatus.pvStatus === 'Bound')
-      } else if (pvStatusValue === 'released') {
-        volumes = volumes.filter(item => item.kubernetesStatus && item.kubernetesStatus.pvStatus === 'Released')
-      }
-    } else if (field && field === 'namespace' && value) {
-      volumes = filterVolume(volumes, field, value)
-    } else if (field && field === 'replicaNodeRedundancy' && nodeRedundancyValue) {
-      volumes = filterVolume(volumes, field, nodeRedundancyValue)
-    } else if (field && value && field !== 'status' && field !== 'engineImageUpgradable' && field !== 'replicaNodeRedundancy') {
-      volumes = filterVolume(volumes, field, value)
-    } else if (field && field === 'revisionCounter') {
-      volumes = volumes.filter(item => {
-        // Using string comparison is convenient for uploading values in url
-        let flag = item.revisionCounterDisabled ? 'True' : 'False'
-        return flag === revisionCounterValue
-      })
-    }
+    const { results: volumes, searchBarProps } = searchList(volumeSearch, data, {
+      location,
+      dispatch,
+      context: engineImages.find(image => image.default === true),
+      clearSelection: () => dispatch({ type: 'volume/clearSelection' }),
+    })
 
     const volumeListProps = {
       dataSource: volumes,
@@ -398,7 +357,6 @@ class Volume extends React.Component {
         dispatch(routerRedux.push({
           pathname: '/backup',
           search: queryString.stringify({
-            ...queryString.parse(location.search),
             field: 'volumeName',
             value: record.name,
           }),
@@ -684,77 +642,6 @@ class Volume extends React.Component {
             isRebuildConcurrentSyncLimitModalVisible: true
           },
         })
-      },
-    }
-
-    const volumeFilterProps = {
-      location,
-      defaultField: 'name',
-      stateOption: [
-        { value: 'healthy', name: 'Healthy' },
-        { value: 'inProgress', name: 'In Progress' },
-        { value: 'degraded', name: 'Degraded' },
-        { value: 'faulted', name: 'Fault' },
-        { value: 'detached', name: 'Detached' },
-      ],
-      replicaNodeRedundancyOption: [
-        { value: 'yes', name: 'Yes' },
-        { value: 'limited', name: 'Limited' },
-        { value: 'no', name: 'No' },
-      ],
-      engineImageUpgradableOption: [
-        { value: 'yes', name: 'Yes' },
-        { value: 'no', name: 'No' },
-      ],
-      scheduleOption: [
-        { value: 'yes', name: 'Yes' },
-        { value: 'no', name: 'No' },
-      ],
-      pvStatusOption: [
-        { value: 'none', name: 'None' },
-        { value: 'available', name: 'Available' },
-        { value: 'bound', name: 'Bound' },
-        { value: 'released', name: 'Released' },
-      ],
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'host', name: 'Node' },
-        { value: 'status', name: 'Status' },
-        { value: 'namespace', name: 'Namespace' },
-        { value: 'replicaNodeRedundancy', name: 'Node redundancy' },
-        { value: 'engineImageUpgradable', name: 'Engine image upgradable' },
-        { value: 'pvName', name: 'PV Name' },
-        { value: 'pvcName', name: 'PVC Name' },
-        { value: 'pvStatus', name: 'PV Status' },
-        { value: 'NodeTag', name: 'Node Tag' },
-        { value: 'DiskTag', name: 'Disk Tag' },
-        { value: 'schedule', name: 'Scheduled' },
-        { value: 'revisionCounter', name: 'Revision Counter Disabled' },
-      ],
-      revisionCounterOption: [
-        { value: 'True', name: 'True' },
-        { value: 'False', name: 'False' },
-      ],
-      onSearch(filter) {
-        const { field: filterField, value: filterValue, stateValue: filterStateValue, nodeRedundancyValue: redundancyValue, engineImageUpgradableValue: imageUpgradableValue, scheduleValue: schedulePropValue, pvStatusValue: pvStatusPropValue, revisionCounterValue: revisionCounterPropValue } = filter
-
-        filterField && (filterValue || filterStateValue || redundancyValue || imageUpgradableValue || schedulePropValue || pvStatusPropValue || revisionCounterPropValue) ? dispatch(routerRedux.push({
-          pathname: '/volume',
-          search: queryString.stringify({
-            ...queryString.parse(location.search),
-            field: filterField,
-            value: filterValue,
-            stateValue: filterStateValue,
-            nodeRedundancyValue: redundancyValue,
-            engineImageUpgradableValue: imageUpgradableValue,
-            scheduleValue: schedulePropValue,
-            pvStatusValue: pvStatusPropValue,
-            revisionCounterValue: revisionCounterPropValue,
-          }),
-        })) : dispatch(routerRedux.push({
-          pathname: '/volume',
-          search: queryString.stringify({}),
-        }))
       },
     }
 
@@ -1413,14 +1300,9 @@ class Volume extends React.Component {
 
     return (
       <div className="content-inner" style={{ display: 'flex', flexDirection: 'column', overflow: 'visible !important' }}>
-        <Row gutter={24}>
-          <Col lg={17} md={15} sm={24} xs={24}>
-            <VolumeBulkActions {...volumeBulkActionsProps} />
-          </Col>
-          <Col lg={7} md={9} sm={24} xs={24}>
-            <Filter {...volumeFilterProps} />
-          </Col>
-        </Row>
+        <SearchBar {...searchBarProps}>
+          <VolumeBulkActions {...volumeBulkActionsProps} />
+        </SearchBar>
         <Button className="out-container-button" size="large" type="primary" onClick={addVolume}>Create Volume</Button>
         <Button style={{ position: 'absolute', top: '-46px', right: '150px' }} size="large" type="primary" onClick={customColumn}>Custom Column</Button>
         <VolumeList {...volumeListProps} />

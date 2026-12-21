@@ -38,7 +38,6 @@ export default {
     showBackuplabelsModalVisible: false,
     socketStatusBackupVolumes: 'closed',
     socketStatusBackups: 'closed',
-    backupFilterKey: Math.random(),
     restoreBackupModalKey: Math.random(),
     createVolumeStandModalKey: Math.random(),
     bulkCreateVolumeStandModalKey: Math.random(),
@@ -79,11 +78,6 @@ export default {
       const resp = yield call(query, payload)
       if (resp && resp.status === 200) {
         resp.data.sort((a, b) => sortTable(a, b, 'name'))
-        if (payload && payload.field === 'name' && payload.value !== '') {
-          resp.data = resp.data.filter((item) => {
-            return item.id.includes(payload.value)
-          })
-        }
         yield put({ type: 'setBackupVolumes', payload: { backupVolumes: resp.data || [] } })
       }
       yield put({ type: 'clearSelection' })

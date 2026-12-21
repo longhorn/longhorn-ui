@@ -1,6 +1,6 @@
 import React from 'react'
 import { connect } from 'dva'
-import { Row, Col, Icon } from 'antd'
+import { Icon } from 'antd'
 import PropTypes from 'prop-types'
 import SystemBackupsList from './systemBackupsList'
 import SystemRestoresList from './systemRestoresList'
@@ -10,7 +10,9 @@ import style from './systemBackups.less'
 import C from '../../utils/constants'
 import CreateSystemBackup from './createSystemBackup'
 import CreateSystemRestore from './createSystemRestore'
-import { Filter } from '../../components/index'
+import { SearchBar } from '../../components/index'
+import { searchList } from '../../utils/search'
+import { systemBackupSearch, systemRestoreSearch } from './search'
 
 class SystemBackups extends React.Component {
   constructor(props) {
@@ -50,10 +52,21 @@ class SystemBackups extends React.Component {
   render() {
     const { loading, dispatch, location } = this.props
     const me = this
-    let { systemBackupsData, systemRestoresData } = this.props.systemBackups
+    const { systemBackupsData, systemRestoresData } = this.props.systemBackups
+    const systemBackupsSearch = searchList(systemBackupSearch, systemBackupsData, {
+      location,
+      dispatch,
+      clearSelection: () => this.setState({ selectedSystemBackupsRows: [] }),
+    })
+    const systemRestoresSearch = searchList(systemRestoreSearch, systemRestoresData, {
+      location,
+      dispatch,
+      param: 'restore-q',
+      clearSelection: () => this.setState({ selectedSystemRestoresRows: [] }),
+    })
 
     const systemBackupsListProps = {
-      dataSource: systemBackupsData,
+      dataSource: systemBackupsSearch.results,
       rowSelection: {
         selectedRowKeys: this.state.selectedSystemBackupsRows.map(item => item.id),
         onChange(_, records) {
@@ -82,7 +95,7 @@ class SystemBackups extends React.Component {
     }
 
     const systemRestoresListProps = {
-      dataSource: systemRestoresData,
+      dataSource: systemRestoresSearch.results,
       rowSelection: {
         selectedRowKeys: this.state.selectedSystemRestoresRows.map(item => item.id),
         onChange(_, records) {
@@ -194,49 +207,12 @@ class SystemBackups extends React.Component {
       },
     }
 
-    const systemBackupsFilterProps = {
-      location,
-      defaultField: 'name',
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'state', name: 'State' },
-        { value: 'version', name: 'Version' },
-      ],
-      onSearch(filter) {
-        dispatch({
-          type: 'systemBackups/systemBackupsfilter',
-          payload: filter,
-        })
-      },
-    }
-
-    const systemRestoresFilterProps = {
-      location,
-      defaultField: 'name',
-      fieldOption: [
-        { value: 'name', name: 'Name' },
-        { value: 'state', name: 'State' },
-        { value: 'version', name: 'Version' },
-      ],
-      onSearch(filter) {
-        dispatch({
-          type: 'systemBackups/systemRestoresfilter',
-          payload: filter,
-        })
-      },
-    }
-
     return (
       <div className="content-inner" style={{ display: 'flex', padding: 0, flexDirection: 'column', overflow: 'visible !important' }}>
         <div id="systemBackupsTable" style={{ height: '43%', padding: '8px 12px 0px' }}>
-          <Row gutter={24}>
-            <Col lg={17} md={15} sm={24} xs={24}>
-              <SystemBackupsBulkAction {...SystemBackupsBulkActionProps} />
-            </Col>
-            <Col lg={7} md={9} sm={24} xs={24}>
-              <Filter {...systemBackupsFilterProps} />
-            </Col>
-          </Row>
+          <SearchBar {...systemBackupsSearch.searchBarProps}>
+            <SystemBackupsBulkAction {...SystemBackupsBulkActionProps} />
+          </SearchBar>
           <SystemBackupsList {...systemBackupsListProps} />
         </div>
         <div className={style.systemRestores}>
@@ -244,14 +220,9 @@ class SystemBackups extends React.Component {
           <span style={{ marginLeft: '4px' }}>System Restore</span>
         </div>
         <div id="systemRestoresTable" style={{ height: '43%', padding: '8px 12px 0px' }}>
-          <Row gutter={24}>
-            <Col lg={17} md={15} sm={24} xs={24}>
-              <SystemRestoresBulkAction {...SystemRestoresBulkActionProps} />
-            </Col>
-            <Col lg={7} md={9} sm={24} xs={24}>
-              <Filter {...systemRestoresFilterProps} />
-            </Col>
-          </Row>
+          <SearchBar {...systemRestoresSearch.searchBarProps}>
+            <SystemRestoresBulkAction {...SystemRestoresBulkActionProps} />
+          </SearchBar>
           <SystemRestoresList {...systemRestoresListProps} />
         </div>
         { this.state.createSystemBackupVisible && <CreateSystemBackup {...createSystemBackupModalProps} key={this.state.createSystemBackupKey} />}

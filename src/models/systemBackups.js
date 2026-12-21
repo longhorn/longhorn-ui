@@ -10,11 +10,6 @@ export default {
   state: {
     wsSystemBackups: null,
     wsSystemRestores: null,
-    systemBackupsField: '',
-    systemBackupsValue: '',
-    systemRestoresField: '',
-    systemRestoresValue: '',
-    systemBackupsFullData: [],
     systemBackupsData: [],
     systemRestoresData: [],
     socketSystemBackupsStatus: 'closed',
@@ -90,18 +85,6 @@ export default {
       yield call(deleteSystemRestores, { name: payload.id })
       yield put({ type: 'query' })
     },
-    *systemBackupsfilter({
-      payload,
-    }, { put }) {
-      yield put({ type: 'setSystemBackupsfilter', payload })
-      yield put({ type: 'query' })
-    },
-    *systemRestoresfilter({
-      payload,
-    }, { put }) {
-      yield put({ type: 'setSystemRestoresfilter', payload })
-      yield put({ type: 'query' })
-    },
     *startWS({
       payload,
     }, { select }) {
@@ -130,20 +113,18 @@ export default {
   reducers: {
     queryData(state, action) {
       // Add version to Restores
-      const data = formatSystemBackupData(state, action.payload.systemBackupsData, action.payload.systemRestoresData)
+      const data = formatSystemBackupData(action.payload.systemBackupsData, action.payload.systemRestoresData)
       return {
         ...state,
         ...data,
-        systemBackupsFullData: action.payload.systemBackupsData,
       }
     },
     updateBackgroundSystemBackups(state, action) {
       if (action.payload && action.payload.data) {
-        const data = formatSystemBackupData(state, action.payload.data, state.systemRestoresData)
+        const data = formatSystemBackupData(action.payload.data, state.systemRestoresData)
         return {
           ...state,
           ...data,
-          systemBackupsFullData: action.payload.data,
         }
       }
       return {
@@ -152,7 +133,7 @@ export default {
     },
     updateBackgroundSystemrestores(state, action) {
       if (action.payload && action.payload.data) {
-        const data = formatSystemBackupData(state, state.systemBackupsFullData, action.payload.data)
+        const data = formatSystemBackupData(state.systemBackupsData, action.payload.data)
         return {
           ...state,
           ...data,
@@ -160,38 +141,6 @@ export default {
       }
       return {
         ...state,
-      }
-    },
-    setSystemBackupsfilter(state, action) {
-      let field = action?.payload?.field
-      let value = action?.payload?.value
-      if (field && value) {
-        return {
-          ...state,
-          systemBackupsField: field,
-          systemBackupsValue: value,
-        }
-      }
-      return {
-        ...state,
-        systemBackupsField: '',
-        systemBackupsValue: '',
-      }
-    },
-    setSystemRestoresfilter(state, action) {
-      let field = action?.payload?.field
-      let value = action?.payload?.value
-      if (field && value) {
-        return {
-          ...state,
-          systemRestoresField: field,
-          systemRestoresValue: value,
-        }
-      }
-      return {
-        ...state,
-        systemRestoresField: '',
-        systemRestoresValue: '',
       }
     },
     updateSocketStatusSystemBackups(state, action) {
