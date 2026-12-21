@@ -221,9 +221,9 @@ const modal = ({
           )}
         </FormItem>
         { showLinkedCloneSource && <Alert
-            style={{ marginBottom: 16 }}
-            type="info"
-            message="This backup was taken from a linked-clone volume, so it only contains the data written by the clone itself. The restored volume is linked to the source snapshot below to recover the rest, and both fields are required."
+          style={{ marginBottom: 16 }}
+          type="info"
+          message="This backup was taken from a linked-clone volume, so it only contains the data written by the clone itself. The restored volume is linked to the source snapshot below to recover the rest, and both fields are required."
           />}
         { showLinkedCloneSource && <FormItem label="Linked Clone Source Volume" hasFeedback {...formItemLayout}>
           {getFieldDecorator('linkedCloneSourceVolume', {
