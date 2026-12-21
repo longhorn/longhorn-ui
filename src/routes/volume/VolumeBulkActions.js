@@ -1,7 +1,9 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { Button, Modal, Menu, Dropdown, Icon, Tooltip } from 'antd'
+import { Button, Modal, Icon, Tooltip } from 'antd'
 import { detachable, attachable, isRestoring } from './helper'
+import { getDisabledReason } from './helper/actionGroups'
+import VolumeActionDropdown from './components/VolumeActionDropdown'
 import style from './VolumeBulkActions.less'
 
 const confirm = Modal.confirm
@@ -207,81 +209,128 @@ function bulkActions({
   }
   const disableExpandVolume = () => selectedRows.some(item => item.conditions?.Scheduled?.status?.toLowerCase() !== 'true')
   const upgradingEngine = () => selectedRows.some((item) => item.currentImage !== item.image)
-  const notAttached = () => selectedRows.some(item => item.state !== 'attached')
   /*
   * PV/PVC decides whether to disable it
   */
   const hasMoreOptions = () => engineImages.findIndex(engineImage => selectedRows.findIndex(item => item.image === engineImage.image) === -1) === -1
-  const allActions = [
-    { key: 'delete', name: 'Delete', disabled() { return selectedRows.length === 0 } },
-    { key: 'attach', name: 'Attach', disabled() { return selectedRows.length === 0 || selectedRows.some((item) => !attachable(item)) } },
-    { key: 'detach', name: 'Detach', disabled() { return selectedRows.length === 0 || selectedRows.some((item) => !detachable(item)) } },
-    { key: 'backup', name: 'Create Backup', disabled() { return selectedRows.length === 0 || hasNonAttachedVolume() || isSnapshotDisabled() || hasDoingState() || isHasStandy() || hasVolumeRestoring() || !backupTargetAvailable }, toolTip: backupTargetMessage },
-    { key: 'createSnapshotGroup', name: 'Create Snapshot Group', disabled() { return selectedRows.length === 0 || selectedRows.some(item => item.standby || isRestoring(item)) } },
-    { key: 'bulkCloneVolume', name: 'Clone Volume', disabled() { return selectedRows.length === 0 || selectedRows.every(item => item.standby || isRestoring(item)) } },
+  const noSelection = selectedRows.length === 0
+  const UNSUPPORTED = 'Not supported by the selected volumes in their current state'
+  const STANDBY = 'Not available for disaster recovery volumes'
+  const RESTORING = 'A selected volume is being restored'
+  const UPGRADING = 'A selected volume is upgrading its engine'
+  const IN_TRANSITION = 'A selected volume is changing state or upgrading its engine'
 
+  // checks: [blocked, reason] pairs, the action is disabled if any of them is blocked
+  const createAction = (key, name, checks = [], tooltip = '') => {
+    const reason = getDisabledReason([[noSelection, 'Select at least one volume'], ...checks])
+    return { key, name, disabled: reason !== '', tooltip: reason || tooltip }
+  }
+
+  const toolbarActions = [
+    createAction('attach', 'Attach', [
+      [selectedRows.some(item => !attachable(item)), 'All selected volumes must be detached and not restoring'],
+    ]),
+    createAction('detach', 'Detach', [
+      [selectedRows.some(item => !detachable(item)), 'A selected volume is not attached or cannot be detached manually'],
+    ]),
+    createAction('backup', 'Create Backup', [
+      [hasNonAttachedVolume(), 'All selected volumes must be attached'],
+      [isSnapshotDisabled(), UNSUPPORTED],
+      [hasDoingState(), IN_TRANSITION],
+      [isHasStandy(), STANDBY],
+      [hasVolumeRestoring(), RESTORING],
+      [!backupTargetAvailable, backupTargetMessage || 'No backup target is available'],
+    ], backupTargetMessage),
+    createAction('createSnapshotGroup', 'Create Snapshot Group', [
+      [isHasStandy(), STANDBY],
+      [hasVolumeRestoring(), RESTORING],
+    ]),
   ]
+  const deleteAction = createAction('delete', 'Delete')
 
-  const allDropDownActions = [
-    { key: 'upgrade', name: 'Upgrade Engine', disabled() { return selectedRows.length === 0 || isAutomaticallyUpgradeEngine() || !hasAction('engineUpgrade') || hasDoingState() || hasMoreOptions() || hasVolumeRestoring() || canUpgradeEngine() } },
-    { key: 'expandVolume', name: 'Expand Volume', disabled() { return selectedRows.length === 0 || disableExpandVolume() } },
-    { key: 'updateBulkReplicaCount', name: 'Update Replicas Count', disabled() { return selectedRows.length === 0 || isHasStandy() || disableUpdateBulkReplicaCount() || upgradingEngine() } },
-    { key: 'updateBulkDataLocality', name: 'Update Data Locality', disabled() { return selectedRows.length === 0 || isHasStandy() || disableUpdateBulkDataLocality() || upgradingEngine() } },
-    { key: 'updateSnapshotDataIntegrity', name: 'Snapshot Data Integrity', disabled() { return selectedRows.length === 0 } },
-    { key: 'updateBulkAccessMode', name: 'Update Access Mode', disabled() { return selectedRows.length === 0 || isHasStandy() || disableUpdateAccessMode() } },
-    { key: 'updateBulkBackupTarget', name: 'Update Backup Target', disabled() { return selectedRows.length === 0 } },
-    { key: 'updateReplicaAutoBalance', name: 'Update Replicas Auto Balance', disabled() { return selectedRows.length === 0 || disableUpdateReplicaAutoBalance() } },
-    { key: 'createPVAndPVC', name: 'Create PV/PVC', disabled() { return selectedRows.length === 0 || isHasStandy() || hasVolumeRestoring() || isHasPVC() || isFaulted() || !hasAction('pvCreate') || !hasAction('pvcCreate') } },
-    { key: 'bulkChangeVolume', name: 'Activate Disaster Recovery Volume', disabled() { return selectedRows.length === 0 || selectedRows.some((item) => !item.standby) } },
-    { key: 'updateUnmapMarkSnapChainRemoved', name: 'Allow Snapshots Removal During Trim', disabled() { return selectedRows.length === 0 } },
-    { key: 'updateReplicaSoftAntiAffinity', name: 'Update Replica Soft Anti Affinity', disabled() { return selectedRows.length === 0 } },
-    { key: 'updateReplicaZoneSoftAntiAffinity', name: 'Update Replica Zone Soft Anti Affinity', disabled() { return selectedRows.length === 0 } },
-    { key: 'updateReplicaDiskSoftAntiAffinity', name: 'Update Replica Disk Soft Anti Affinity', disabled() { return selectedRows.length === 0 } },
-    { key: 'trimFilesystem', name: 'Trim Filesystem', disabled() { return selectedRows.length === 0 || notAttached() } },
-    { key: 'updateFreezeFilesystemForSnapshot', name: 'Update Freeze Filesystem For Snapshot', disabled() { return selectedRows.length === 0 } },
-    { key: 'offlineReplicaRebuilding', name: 'Update Offline Replica Rebuilding', disabled() { return selectedRows.length === 0 || selectedRows.every((row) => !row.actions?.offlineReplicaRebuilding) } },
-    { key: 'updateReplicaRebuildingBandwidthLimit', name: 'Update Replica Rebuilding Bandwidth Limit', disabled() { return selectedRows.length === 0 || selectedRows.some((row) => row?.dataEngine === 'v1') } },
-    { key: 'rebuildConcurrentSyncLimit', name: 'Update Rebuild Concurrent Sync Limit', disabled() { return selectedRows.length === 0 || selectedRows.some((row) => row?.dataEngine === 'v2') } },
+  const moreActions = [
+    createAction('bulkCloneVolume', 'Clone', [
+      [selectedRows.every(item => item.standby || isRestoring(item)), 'Not available for disaster recovery or restoring volumes'],
+    ]),
+    createAction('expandVolume', 'Expand', [
+      [disableExpandVolume(), 'All selected volumes must be scheduled'],
+    ]),
+    createAction('upgrade', 'Upgrade Engine', [
+      [isAutomaticallyUpgradeEngine(), 'The engine is upgraded automatically by Longhorn'],
+      [!hasAction('engineUpgrade'), UNSUPPORTED],
+      [hasDoingState(), IN_TRANSITION],
+      [hasMoreOptions(), 'No other engine image is available'],
+      [hasVolumeRestoring(), RESTORING],
+      [canUpgradeEngine(), 'All selected volumes must be attached or detached'],
+    ]),
+    createAction('updateBulkAccessMode', 'Update Access Mode', [
+      [isHasStandy(), STANDBY],
+      [selectedRows.some(item => item.kubernetesStatus && item.kubernetesStatus.pvStatus), 'A selected volume already has a PV'],
+      [disableUpdateAccessMode(), UNSUPPORTED],
+    ]),
+    createAction('trimFilesystem', 'Trim Filesystem', [
+      [hasNonAttachedVolume(), 'All selected volumes must be attached'],
+    ]),
+    createAction('createPVAndPVC', 'Create PV/PVC', [
+      [isHasStandy(), STANDBY],
+      [hasVolumeRestoring(), RESTORING],
+      [isHasPVC(), 'A selected volume is already bound to a PVC'],
+      [isFaulted(), 'A selected volume is faulted'],
+      [!hasAction('pvCreate') || !hasAction('pvcCreate'), UNSUPPORTED],
+    ]),
+    createAction('bulkChangeVolume', 'Activate Disaster Recovery Volume', [
+      [selectedRows.some(item => !item.standby), 'Only available for disaster recovery volumes'],
+    ]),
+    createAction('updateBulkReplicaCount', 'Update Replicas Count', [
+      [isHasStandy(), STANDBY],
+      [disableUpdateBulkReplicaCount(), UNSUPPORTED],
+      [upgradingEngine(), UPGRADING],
+    ]),
+    createAction('updateBulkDataLocality', 'Update Data Locality', [
+      [isHasStandy(), STANDBY],
+      [disableUpdateBulkDataLocality(), UNSUPPORTED],
+      [upgradingEngine(), UPGRADING],
+    ]),
+    createAction('updateReplicaAutoBalance', 'Update Replicas Auto Balance', [
+      [disableUpdateReplicaAutoBalance(), UNSUPPORTED],
+    ]),
+    createAction('updateReplicaSoftAntiAffinity', 'Update Replica Soft Anti Affinity'),
+    createAction('updateReplicaZoneSoftAntiAffinity', 'Update Replica Zone Soft Anti Affinity'),
+    createAction('updateReplicaDiskSoftAntiAffinity', 'Update Replica Disk Soft Anti Affinity'),
+    createAction('offlineReplicaRebuilding', 'Update Offline Replica Rebuilding', [
+      [selectedRows.every(row => !row.actions?.offlineReplicaRebuilding), UNSUPPORTED],
+    ]),
+    createAction('updateReplicaRebuildingBandwidthLimit', 'Update Replica Rebuilding Bandwidth Limit', [
+      [selectedRows.some(row => row?.dataEngine === 'v1'), 'Only available for v2 data engine volumes'],
+    ]),
+    createAction('rebuildConcurrentSyncLimit', 'Update Rebuild Concurrent Sync Limit', [
+      [selectedRows.some(row => row?.dataEngine === 'v2'), 'Only available for v1 data engine volumes'],
+    ]),
+    createAction('updateBulkBackupTarget', 'Update Backup Target'),
+    createAction('updateSnapshotDataIntegrity', 'Update Snapshot Data Integrity'),
+    createAction('updateFreezeFilesystemForSnapshot', 'Update Freeze Filesystem For Snapshot'),
+    createAction('updateUnmapMarkSnapChainRemoved', 'Update Snapshots Removal During Trim'),
   ]
 
   if (selectedRows.some((row) => row?.frontend === 'ublk')) {
-    allDropDownActions.push({ key: 'updateUblkNumberOfQueue', name: 'Update UBLK Number of Queue', disabled() { return selectedRows.every((row) => row.state !== 'detached') } })
-    allDropDownActions.push({ key: 'updateUblkQueueDepth', name: 'Update UBLK Queue Depth', disabled() { return selectedRows.every((row) => row.state !== 'detached') } })
+    const ublkChecks = [[selectedRows.every((row) => row.state !== 'detached'), 'The volume must be detached']]
+    moreActions.push(createAction('updateUblkNumberOfQueue', 'Update UBLK Number of Queue', ublkChecks))
+    moreActions.push(createAction('updateUblkQueueDepth', 'Update UBLK Queue Depth', ublkChecks))
   }
 
-  const menu = (
-      <Menu style={{ maxHeight: 'calc(100vh - 200px)', overflowY: 'auto' }}>
-        {allDropDownActions.map(item => (
-          <Menu.Item key={item.key}>
-            <Button
-              style={{ width: '100%', textAlign: 'left' }}
-              type="link"
-              disabled={item.disabled()}
-              onClick={() => handleClick(item.key)}
-            >
-              {item.name}
-            </Button>
-          </Menu.Item>
-        ))}
-      </Menu>
+  const renderButton = (item, type) => (
+    <Tooltip key={item.key} title={item.tooltip}>
+      <Button size="large" type={type} disabled={item.disabled} onClick={() => handleClick(item.key)}>{item.name}</Button>
+    </Tooltip>
   )
 
   return (
     <div className={style.bulkActions}>
-      { allActions.map(item => {
-        return (
-          <div key={item.key}>
-            &nbsp;
-            <Tooltip title={`${item.toolTip ? item.toolTip : ''}`}>
-              <Button size="large" type="primary" disabled={item.disabled()} onClick={() => handleClick(item.key)}>{ item.name }</Button>
-            </Tooltip>
-          </div>
-        )
-      }) }
-      &nbsp;
-      <Dropdown overlay={menu} trigger={['click']} placement="bottomLeft" disabled={selectedRows.length === 0}>
-        <Button type="primary" size="large"><Icon type="unordered-list" style={{ marginRight: '3px' }} /><Icon type="down" /></Button>
-      </Dropdown>
+      {toolbarActions.map(item => renderButton(item, 'primary'))}
+      <VolumeActionDropdown actions={moreActions} disabled={noSelection} onMenuClick={({ key }) => handleClick(key)}>
+        <Button type="primary" size="large" title="More Actions" aria-label="More Actions"><Icon type="unordered-list" style={{ marginRight: '3px' }} /><Icon type="down" /></Button>
+      </VolumeActionDropdown>
+      <div className={style.danger}>{renderButton(deleteAction, 'default')}</div>
     </div>
   )
 }

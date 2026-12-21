@@ -1,8 +1,9 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import { Modal } from 'antd'
-import { DropOption } from '../../components'
+import { Button, Icon, Modal } from 'antd'
 import { detachable, attachable, isRestoring } from './helper'
+import { getDisabledReason } from './helper/actionGroups'
+import VolumeActionDropdown from './components/VolumeActionDropdown'
 const confirm = Modal.confirm
 
 function actions({
@@ -241,18 +242,40 @@ function actions({
 
   const upgradingEngine = () => selected.currentImage !== selected.image
 
+  const UNSUPPORTED = 'Not supported by the volume in its current state'
+  const STANDBY = 'Not available for disaster recovery volumes'
+  const RESTORING = 'The volume is being restored'
+  const UPGRADING = 'The volume is upgrading its engine'
+
+  // checks: [blocked, reason] pairs, the action is disabled if any of them is blocked
+  const createAction = (key, name, checks = [], tooltip = '') => {
+    const reason = getDisabledReason(checks)
+    return { key, name, disabled: reason !== '', tooltip: tooltip || reason }
+  }
+
   const allActions = [
-    { key: 'attach', name: 'Attach', disabled: !attachable(selected) },
-    { key: 'detach', name: 'Detach', disabled: !detachable(selected), tooltip: isRwxVolumeWithWorkload() ? 'The volume access mode is `ReadWriteMany`, Please ensure that the workloads are scaled down before trying to detach the volume' : '' },
-    { key: 'salvage', name: 'Salvage', disabled: isRestoring(selected) },
-    { key: 'engineUpgrade', name: 'Upgrade Engine', disabled: isAutomaticallyUpgradeEngine() || (engineImages.findIndex(engineImage => selected.image !== engineImage.image) === -1) || isRestoring(selected) || (selected.state !== 'detached' && selected.state !== 'attached') || selected?.dataEngine === 'v2' },
-    { key: 'updateReplicaCount', name: 'Update Replicas Count', disabled: selected.state !== 'attached' || isRestoring(selected) || selected.standby || upgradingEngine() },
-    { key: 'updateDataLocality', name: 'Update Data Locality', disabled: !canUpdateDataLocality() || upgradingEngine() },
-    { key: 'updateSnapshotDataIntegrity', name: 'Snapshot Data Integrity', disabled: false },
-    { key: 'updateAccessMode', name: 'Update Access Mode', disabled: (selected.kubernetesStatus && selected.kubernetesStatus.pvStatus) || !canUpdateAccessMode() },
+    createAction('attach', 'Attach', [[!attachable(selected), 'The volume must be detached and not restoring']]),
+    createAction('detach', 'Detach', [[!detachable(selected), 'The volume is not attached or cannot be detached manually']], isRwxVolumeWithWorkload() ? 'The volume access mode is `ReadWriteMany`, Please ensure that the workloads are scaled down before trying to detach the volume' : ''),
+    createAction('salvage', 'Salvage', [[isRestoring(selected), RESTORING]]),
+    createAction('engineUpgrade', 'Upgrade Engine', [
+      [selected?.dataEngine === 'v2', 'Only available for v1 data engine volumes'],
+      [isAutomaticallyUpgradeEngine(), 'The engine is upgraded automatically by Longhorn'],
+      [engineImages.findIndex(engineImage => selected.image !== engineImage.image) === -1, 'No other engine image is available'],
+      [isRestoring(selected), RESTORING],
+      [selected.state !== 'detached' && selected.state !== 'attached', 'The volume must be attached or detached'],
+    ]),
+    createAction('updateReplicaCount', 'Update Replicas Count', [
+      [selected.state !== 'attached', 'The volume must be attached'],
+      [isRestoring(selected), RESTORING],
+      [selected.standby, STANDBY],
+      [upgradingEngine(), UPGRADING],
+    ]),
+    createAction('updateDataLocality', 'Update Data Locality', [[!canUpdateDataLocality(), UNSUPPORTED], [upgradingEngine(), UPGRADING]]),
+    { key: 'updateSnapshotDataIntegrity', name: 'Update Snapshot Data Integrity', disabled: false },
+    createAction('updateAccessMode', 'Update Access Mode', [[selected.kubernetesStatus && selected.kubernetesStatus.pvStatus, 'The volume already has a PV'], [!canUpdateAccessMode(), UNSUPPORTED]]),
     { key: 'updateBackupTargetName', name: 'Update Backup Target' },
-    { key: 'updateReplicaAutoBalance', name: 'Update Replicas Auto Balance', disabled: !canUpdateReplicaAutoBalance() },
-    { key: 'updateUnmapMarkSnapChainRemoved', name: 'Allow Snapshots Removal During Trim', disabled: false },
+    createAction('updateReplicaAutoBalance', 'Update Replicas Auto Balance', [[!canUpdateReplicaAutoBalance(), UNSUPPORTED]]),
+    { key: 'updateUnmapMarkSnapChainRemoved', name: 'Update Snapshots Removal During Trim', disabled: false },
     { key: 'updateReplicaSoftAntiAffinity', name: 'Update Replica Soft Anti Affinity', disabled: false },
     { key: 'updateReplicaZoneSoftAntiAffinity', name: 'Update Replica Zone Soft Anti Affinity', disabled: false },
     { key: 'updateSnapshotMaxCount', name: 'Update Snapshot Max Count', disabled: false },
@@ -262,7 +285,7 @@ function actions({
     { key: 'offlineReplicaRebuilding', name: 'Update Offline Replica Rebuilding', disabled: false },
   ]
   const availableActions = [
-    { key: 'backups', name: 'Backups', disabled: selected.standby || isRestoring(selected) },
+    createAction('backups', 'Backups', [[selected.standby, STANDBY], [isRestoring(selected), RESTORING]]),
     { key: 'delete', name: 'Delete' },
   ]
 
@@ -281,27 +304,37 @@ function actions({
   }
 
   if (selected.frontend === 'ublk') {
-    availableActions.push({ key: 'updateUblkNumberOfQueue', name: 'Update UBLK Number of Queue', disabled: selected.state !== 'detached' })
-    availableActions.push({ key: 'updateUblkQueueDepth', name: 'Update UBLK Queue Depth', disabled: selected.state !== 'detached' })
+    availableActions.push(createAction('updateUblkNumberOfQueue', 'Update UBLK Number of Queue', [[selected.state !== 'detached', 'The volume must be detached']]))
+    availableActions.push(createAction('updateUblkQueueDepth', 'Update UBLK Queue Depth', [[selected.state !== 'detached', 'The volume must be detached']]))
   }
 
-  availableActions.push({ key: 'cloneVolume', name: 'Clone Volume', disabled: selected.standby || isRestoring(selected) })
-  availableActions.push({ key: 'expandVolume', name: 'Expand Volume', disabled: selected?.conditions?.Scheduled?.status?.toLowerCase() !== 'true' })
+  availableActions.push(createAction('cloneVolume', 'Clone', [[selected.standby, STANDBY], [isRestoring(selected), RESTORING]]))
+  availableActions.push(createAction('expandVolume', 'Expand', [[selected?.conditions?.Scheduled?.status?.toLowerCase() !== 'true', 'The volume must be scheduled']]))
   if (selected.controllers && selected.controllers[0] && !selected.controllers[0].isExpanding && selected.controllers[0].size !== 0 && selected.controllers[0].size !== selected.size && selected.controllers[0].size !== '0') {
     availableActions.push({ key: 'cancelExpansion', name: 'Cancel Expansion', disabled: false })
   }
-  availableActions.push({ key: 'pvAndpvcCreate', name: 'Create PV/PVC', disabled: (selected.kubernetesStatus.pvcName && !selected.kubernetesStatus.lastPVCRefAt) || selected.robustness === 'faulted' || selected.standby || selected.state === 'attaching' || selected.state === 'detaching' || isRestoring(selected) || !selected.actions?.pvCreate || !selected.actions?.pvcCreate })
+  availableActions.push(createAction('pvAndpvcCreate', 'Create PV/PVC', [
+    [selected.kubernetesStatus.pvcName && !selected.kubernetesStatus.lastPVCRefAt, 'The volume is already bound to a PVC'],
+    [selected.robustness === 'faulted', 'The volume is faulted'],
+    [selected.standby, STANDBY],
+    [selected.state === 'attaching' || selected.state === 'detaching', 'The volume is changing state'],
+    [isRestoring(selected), RESTORING],
+    [!selected.actions?.pvCreate || !selected.actions?.pvcCreate, UNSUPPORTED],
+  ]))
   if (selected.standby) {
     availableActions.push({ key: 'changeVolume', name: 'Activate Disaster Recovery Volume', disabled: !selected.standby })
   }
-  availableActions.push({ key: 'trimFilesystem', name: 'Trim Filesystem', disabled: selected.state !== 'attached' })
-  availableActions.push({ key: 'createSnapshotGroup', name: 'Create Snapshot Group', disabled: selected.standby || isRestoring(selected) })
+  availableActions.push(createAction('trimFilesystem', 'Trim Filesystem', [[selected.state !== 'attached', 'The volume must be attached']]))
+  availableActions.push(createAction('createSnapshotGroup', 'Create Snapshot Group', [[selected.standby, STANDBY], [isRestoring(selected), RESTORING]]))
 
   toggleRollbackAndUpgradeAction(availableActions)
   return (
-    <DropOption menuOptions={availableActions}
-      onMenuClick={(e) => handleMenuClick(e, selected)}
-    />
+    <VolumeActionDropdown actions={availableActions} onMenuClick={(e) => handleMenuClick(e, selected)}>
+      <Button style={{ border: 'none' }}>
+        <Icon style={{ marginRight: 2 }} type="bars" />
+        <Icon type="down" />
+      </Button>
+    </VolumeActionDropdown>
   )
 }
 
