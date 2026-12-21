@@ -1,5 +1,26 @@
+@import '../../assets/styles/vars.less';
+
 .bulkActions {
     display: flex;
     flex-wrap: wrap;
+    gap: 4px;
     margin-bottom: 8px;
+    padding-left: 4px;
+}
+
+.danger {
+    margin-left: 12px;
+    padding-left: 16px;
+    border-left: 1px solid #e8e8e8;
+}
+
+.danger :global(.ant-btn):not([disabled]) {
+    &,
+    &:hover,
+    &:focus,
+    &:active {
+        color: #fff;
+        background-color: @color-danger-action;
+        border-color: @color-danger-action;
+    }
 }

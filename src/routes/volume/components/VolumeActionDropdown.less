@@ -1,0 +1,15 @@
+@import '../../../assets/styles/vars.less';
+
+.menu {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.menu .danger,
+.menu .danger:hover {
+  color: @color-danger-action;
+}
+
+.menu :global(.ant-dropdown-menu-submenu-title) {
+  padding-right: 36px;
+}
