@@ -84,3 +84,35 @@ export function getDisabledReason(checks) {
   const blocked = checks.find(([isBlocked]) => isBlocked)
   return blocked ? blocked[1] : ''
 }
+
+/**
+ * Build a menu action. A disabled action shows why in its tooltip; an available one shows `tooltip`.
+ * @param {string} key
+ * @param {string} name
+ * @param {Array<[boolean, string]>} checks pairs of [blocked, reason], the action is disabled if any is blocked
+ * @param {string} tooltip shown only while the action is available
+ */
+export function createAction(key, name, checks = [], tooltip = '') {
+  const reason = getDisabledReason(checks)
+  return { key, name, disabled: reason !== '', tooltip: reason || tooltip }
+}
+
+const STANDBY = 'Not available for disaster recovery volumes'
+
+// Disabled reasons for the Operation menu of one volume
+export const VOLUME_REASONS = {
+  UNSUPPORTED: 'Not supported by the volume in its current state',
+  STANDBY,
+  RESTORING: 'The volume is being restored',
+  UPGRADING: 'The volume is upgrading its engine',
+}
+
+// Disabled reasons for the bulk actions on the selected volumes
+export const BULK_REASONS = {
+  UNSUPPORTED: 'Not supported by the selected volumes in their current state',
+  STANDBY,
+  RESTORING: 'A selected volume is being restored',
+  UPGRADING: 'A selected volume is upgrading its engine',
+  IN_TRANSITION: 'A selected volume is changing state or upgrading its engine',
+  NO_SELECTION: 'Select at least one volume',
+}

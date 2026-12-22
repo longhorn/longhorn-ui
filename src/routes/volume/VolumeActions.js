@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { Button, Icon, Modal } from 'antd'
 import { detachable, attachable, isRestoring } from './helper'
-import { getDisabledReason } from './helper/actionGroups'
+import { createAction, VOLUME_REASONS } from './helper/actionGroups'
 import VolumeActionDropdown from './components/VolumeActionDropdown'
 const confirm = Modal.confirm
 
@@ -242,20 +242,15 @@ function actions({
 
   const upgradingEngine = () => selected.currentImage !== selected.image
 
-  const UNSUPPORTED = 'Not supported by the volume in its current state'
-  const STANDBY = 'Not available for disaster recovery volumes'
-  const RESTORING = 'The volume is being restored'
-  const UPGRADING = 'The volume is upgrading its engine'
-
-  // checks: [blocked, reason] pairs, the action is disabled if any of them is blocked
-  const createAction = (key, name, checks = [], tooltip = '') => {
-    const reason = getDisabledReason(checks)
-    return { key, name, disabled: reason !== '', tooltip: tooltip || reason }
-  }
+  const { UNSUPPORTED, STANDBY, RESTORING, UPGRADING } = VOLUME_REASONS
+  const RWX_WITH_WORKLOAD = 'The volume access mode is `ReadWriteMany`, Please ensure that the workloads are scaled down before trying to detach the volume'
 
   const allActions = [
     createAction('attach', 'Attach', [[!attachable(selected), 'The volume must be detached and not restoring']]),
-    createAction('detach', 'Detach', [[!detachable(selected), 'The volume is not attached or cannot be detached manually']], isRwxVolumeWithWorkload() ? 'The volume access mode is `ReadWriteMany`, Please ensure that the workloads are scaled down before trying to detach the volume' : ''),
+    createAction('detach', 'Detach', [
+      [!detachable(selected) && isRwxVolumeWithWorkload(), RWX_WITH_WORKLOAD],
+      [!detachable(selected), 'The volume is not attached or cannot be detached manually'],
+    ], isRwxVolumeWithWorkload() ? RWX_WITH_WORKLOAD : ''),
     createAction('salvage', 'Salvage', [[isRestoring(selected), RESTORING]]),
     createAction('engineUpgrade', 'Upgrade Engine', [
       [selected?.dataEngine === 'v2', 'Only available for v1 data engine volumes'],

@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { Button, Modal, Icon, Tooltip } from 'antd'
 import { detachable, attachable, isRestoring } from './helper'
-import { getDisabledReason } from './helper/actionGroups'
+import { createAction, BULK_REASONS } from './helper/actionGroups'
 import VolumeActionDropdown from './components/VolumeActionDropdown'
 import style from './VolumeBulkActions.less'
 
@@ -214,26 +214,18 @@ function bulkActions({
   */
   const hasMoreOptions = () => engineImages.findIndex(engineImage => selectedRows.findIndex(item => item.image === engineImage.image) === -1) === -1
   const noSelection = selectedRows.length === 0
-  const UNSUPPORTED = 'Not supported by the selected volumes in their current state'
-  const STANDBY = 'Not available for disaster recovery volumes'
-  const RESTORING = 'A selected volume is being restored'
-  const UPGRADING = 'A selected volume is upgrading its engine'
-  const IN_TRANSITION = 'A selected volume is changing state or upgrading its engine'
-
-  // checks: [blocked, reason] pairs, the action is disabled if any of them is blocked
-  const createAction = (key, name, checks = [], tooltip = '') => {
-    const reason = getDisabledReason([[noSelection, 'Select at least one volume'], ...checks])
-    return { key, name, disabled: reason !== '', tooltip: reason || tooltip }
-  }
+  const { UNSUPPORTED, STANDBY, RESTORING, UPGRADING, IN_TRANSITION, NO_SELECTION } = BULK_REASONS
+  // Every bulk action also needs at least one selected volume
+  const createBulkAction = (key, name, checks = [], tooltip = '') => createAction(key, name, [[noSelection, NO_SELECTION], ...checks], tooltip)
 
   const toolbarActions = [
-    createAction('attach', 'Attach', [
+    createBulkAction('attach', 'Attach', [
       [selectedRows.some(item => !attachable(item)), 'All selected volumes must be detached and not restoring'],
     ]),
-    createAction('detach', 'Detach', [
+    createBulkAction('detach', 'Detach', [
       [selectedRows.some(item => !detachable(item)), 'A selected volume is not attached or cannot be detached manually'],
     ]),
-    createAction('backup', 'Create Backup', [
+    createBulkAction('backup', 'Create Backup', [
       [hasNonAttachedVolume(), 'All selected volumes must be attached'],
       [isSnapshotDisabled(), UNSUPPORTED],
       [hasDoingState(), IN_TRANSITION],
@@ -241,21 +233,21 @@ function bulkActions({
       [hasVolumeRestoring(), RESTORING],
       [!backupTargetAvailable, backupTargetMessage || 'No backup target is available'],
     ], backupTargetMessage),
-    createAction('createSnapshotGroup', 'Create Snapshot Group', [
+    createBulkAction('createSnapshotGroup', 'Create Snapshot Group', [
       [isHasStandy(), STANDBY],
       [hasVolumeRestoring(), RESTORING],
     ]),
   ]
-  const deleteAction = createAction('delete', 'Delete')
+  const deleteAction = createBulkAction('delete', 'Delete')
 
   const moreActions = [
-    createAction('bulkCloneVolume', 'Clone', [
+    createBulkAction('bulkCloneVolume', 'Clone', [
       [selectedRows.every(item => item.standby || isRestoring(item)), 'Not available for disaster recovery or restoring volumes'],
     ]),
-    createAction('expandVolume', 'Expand', [
+    createBulkAction('expandVolume', 'Expand', [
       [disableExpandVolume(), 'All selected volumes must be scheduled'],
     ]),
-    createAction('upgrade', 'Upgrade Engine', [
+    createBulkAction('upgrade', 'Upgrade Engine', [
       [isAutomaticallyUpgradeEngine(), 'The engine is upgraded automatically by Longhorn'],
       [!hasAction('engineUpgrade'), UNSUPPORTED],
       [hasDoingState(), IN_TRANSITION],
@@ -263,59 +255,59 @@ function bulkActions({
       [hasVolumeRestoring(), RESTORING],
       [canUpgradeEngine(), 'All selected volumes must be attached or detached'],
     ]),
-    createAction('updateBulkAccessMode', 'Update Access Mode', [
+    createBulkAction('updateBulkAccessMode', 'Update Access Mode', [
       [isHasStandy(), STANDBY],
       [selectedRows.some(item => item.kubernetesStatus && item.kubernetesStatus.pvStatus), 'A selected volume already has a PV'],
       [disableUpdateAccessMode(), UNSUPPORTED],
     ]),
-    createAction('trimFilesystem', 'Trim Filesystem', [
+    createBulkAction('trimFilesystem', 'Trim Filesystem', [
       [hasNonAttachedVolume(), 'All selected volumes must be attached'],
     ]),
-    createAction('createPVAndPVC', 'Create PV/PVC', [
+    createBulkAction('createPVAndPVC', 'Create PV/PVC', [
       [isHasStandy(), STANDBY],
       [hasVolumeRestoring(), RESTORING],
       [isHasPVC(), 'A selected volume is already bound to a PVC'],
       [isFaulted(), 'A selected volume is faulted'],
       [!hasAction('pvCreate') || !hasAction('pvcCreate'), UNSUPPORTED],
     ]),
-    createAction('bulkChangeVolume', 'Activate Disaster Recovery Volume', [
+    createBulkAction('bulkChangeVolume', 'Activate Disaster Recovery Volume', [
       [selectedRows.some(item => !item.standby), 'Only available for disaster recovery volumes'],
     ]),
-    createAction('updateBulkReplicaCount', 'Update Replicas Count', [
+    createBulkAction('updateBulkReplicaCount', 'Update Replicas Count', [
       [isHasStandy(), STANDBY],
       [disableUpdateBulkReplicaCount(), UNSUPPORTED],
       [upgradingEngine(), UPGRADING],
     ]),
-    createAction('updateBulkDataLocality', 'Update Data Locality', [
+    createBulkAction('updateBulkDataLocality', 'Update Data Locality', [
       [isHasStandy(), STANDBY],
       [disableUpdateBulkDataLocality(), UNSUPPORTED],
       [upgradingEngine(), UPGRADING],
     ]),
-    createAction('updateReplicaAutoBalance', 'Update Replicas Auto Balance', [
+    createBulkAction('updateReplicaAutoBalance', 'Update Replicas Auto Balance', [
       [disableUpdateReplicaAutoBalance(), UNSUPPORTED],
     ]),
-    createAction('updateReplicaSoftAntiAffinity', 'Update Replica Soft Anti Affinity'),
-    createAction('updateReplicaZoneSoftAntiAffinity', 'Update Replica Zone Soft Anti Affinity'),
-    createAction('updateReplicaDiskSoftAntiAffinity', 'Update Replica Disk Soft Anti Affinity'),
-    createAction('offlineReplicaRebuilding', 'Update Offline Replica Rebuilding', [
+    createBulkAction('updateReplicaSoftAntiAffinity', 'Update Replica Soft Anti Affinity'),
+    createBulkAction('updateReplicaZoneSoftAntiAffinity', 'Update Replica Zone Soft Anti Affinity'),
+    createBulkAction('updateReplicaDiskSoftAntiAffinity', 'Update Replica Disk Soft Anti Affinity'),
+    createBulkAction('offlineReplicaRebuilding', 'Update Offline Replica Rebuilding', [
       [selectedRows.every(row => !row.actions?.offlineReplicaRebuilding), UNSUPPORTED],
     ]),
-    createAction('updateReplicaRebuildingBandwidthLimit', 'Update Replica Rebuilding Bandwidth Limit', [
+    createBulkAction('updateReplicaRebuildingBandwidthLimit', 'Update Replica Rebuilding Bandwidth Limit', [
       [selectedRows.some(row => row?.dataEngine === 'v1'), 'Only available for v2 data engine volumes'],
     ]),
-    createAction('rebuildConcurrentSyncLimit', 'Update Rebuild Concurrent Sync Limit', [
+    createBulkAction('rebuildConcurrentSyncLimit', 'Update Rebuild Concurrent Sync Limit', [
       [selectedRows.some(row => row?.dataEngine === 'v2'), 'Only available for v1 data engine volumes'],
     ]),
-    createAction('updateBulkBackupTarget', 'Update Backup Target'),
-    createAction('updateSnapshotDataIntegrity', 'Update Snapshot Data Integrity'),
-    createAction('updateFreezeFilesystemForSnapshot', 'Update Freeze Filesystem For Snapshot'),
-    createAction('updateUnmapMarkSnapChainRemoved', 'Update Snapshots Removal During Trim'),
+    createBulkAction('updateBulkBackupTarget', 'Update Backup Target'),
+    createBulkAction('updateSnapshotDataIntegrity', 'Update Snapshot Data Integrity'),
+    createBulkAction('updateFreezeFilesystemForSnapshot', 'Update Freeze Filesystem For Snapshot'),
+    createBulkAction('updateUnmapMarkSnapChainRemoved', 'Update Snapshots Removal During Trim'),
   ]
 
   if (selectedRows.some((row) => row?.frontend === 'ublk')) {
     const ublkChecks = [[selectedRows.every((row) => row.state !== 'detached'), 'The volume must be detached']]
-    moreActions.push(createAction('updateUblkNumberOfQueue', 'Update UBLK Number of Queue', ublkChecks))
-    moreActions.push(createAction('updateUblkQueueDepth', 'Update UBLK Queue Depth', ublkChecks))
+    moreActions.push(createBulkAction('updateUblkNumberOfQueue', 'Update UBLK Number of Queue', ublkChecks))
+    moreActions.push(createBulkAction('updateUblkQueueDepth', 'Update UBLK Queue Depth', ublkChecks))
   }
 
   const renderButton = (item, type) => (
