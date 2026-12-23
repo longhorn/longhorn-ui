@@ -4,25 +4,25 @@
   }
   .ant-table-row-hover {
     td {
-      background: #ebf2f6 !important;
+      background: var(--lh-hover) !important;
     }
   }
   .eventLogs {
     margin-top: 50px;
-    background-color: #ffffff;
+    background-color: var(--lh-surface);
     .rowStriped {
       > td:first-child {
-       border-left: 1px solid #f4f4f4; 
+       border-left: 1px solid var(--lh-border-split); 
       }
       > td:last-child {
-        border-right: 1px solid #f4f4f4;  
+        border-right: 1px solid var(--lh-border-split);  
       }
-      background: #fafafa;
+      background: var(--lh-muted);
     }
     .title {
       font-size: 18px;
       font-weight: 600;
-      color: #3d3d3d;
+      color: var(--lh-heading);
     }
     .content {
       margin: 0 -8px;
@@ -56,19 +56,19 @@
       color: #F15354;
     }
     .ant-table-tbody > tr:first-child > td {
-      border-top: 1px solid #f4f4f4; 
+      border-top: 1px solid var(--lh-border-split); 
     }
     .ant-table .ant-table-thead > tr > th,
     .ant-table .ant-table-thead > tr > th.ant-table-column-sort {
       background: transparent;
-      color: #666;
+      color: var(--lh-text);
       text-align: left;
       padding: 8px 8px;
     }
   }
   .filter-dropdown {
     display: flex;
-    background-color: #ffffff;
+    background-color: var(--lh-surface);
     padding: 8px 8px;
     box-shadow: 0 1px 6px rgba(0, 0, 0, .2);
     width: 300px;

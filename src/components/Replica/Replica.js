@@ -143,7 +143,7 @@ class Replica extends React.Component {
           </div>
           <div style={{ textAlign: 'center', marginTop: item.instanceManagerName ? '10px' : '32px', marginBottom: item.instanceManagerName ? '0px' : '10px' }}>
             <h3>{(host && host.name) || 'N/A'}</h3>
-            <div style={{ color: 'gray' }}>Node</div>
+            <div style={{ color: 'var(--lh-text-secondary)' }}>Node</div>
           </div>
           { item.instanceManagerName ? <div style={{ textAlign: 'center', marginTop: '5px', marginBottom: '5px', padding: '0px 5px' }}>
               <Tooltip title={'Instance Manager'}>
@@ -169,7 +169,7 @@ class Replica extends React.Component {
           {!item.running && <div style={{
             height: '5px',
             width: '100%',
-            background: 'rgba(15,15,15,.925)',
+            background: 'var(--lh-heading)',
             position: 'absolute',
             bottom: 0,
           }} />}

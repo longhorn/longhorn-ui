@@ -8,7 +8,7 @@ import { formatDate } from '../../utils/formatDate'
 
 export const phaseTextColor = {
   Ready: '#27ae60',
-  InProgress: '#337ab7',
+  InProgress: 'var(--lh-link)',
   Failed: '#e74c3c',
   Degraded: '#f0ad4e',
 }

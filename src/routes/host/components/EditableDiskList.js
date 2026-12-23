@@ -218,7 +218,7 @@ class EditableDiskList extends React.Component {
         </div>
         {data.map((d, i) => (<EditableDiskItem key={i} disk={d} form={form} isNew={!originDisks[d.id]} onRemove={this.onRemove} onRestore={this.onRestore} validatePath={this.validatePath} validateName={this.validateName} />))}
         <div style={{ textAlign: 'right' }}>
-          <Button style={{ backgroundColor: '#eef0f1' }} onClick={() => this.onAdd()}> Add Disk </Button>
+          <Button style={{ backgroundColor: 'var(--lh-muted-strong)' }} onClick={() => this.onAdd()}> Add Disk </Button>
         </div>
       </Form>
     )

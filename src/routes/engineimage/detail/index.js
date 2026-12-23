@@ -14,7 +14,7 @@ function EngineImageDetail({ engineimage, engineimageId }) {
   }
   const bodyStyle = {
     bodyStyle: {
-      background: '#fff',
+      background: 'var(--lh-surface)',
     },
   }
   return (

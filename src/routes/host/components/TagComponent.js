@@ -75,7 +75,7 @@ class DistTag extends React.Component {
           />
         )}
         {!inputVisible && (
-          <Tag onClick={this.showInput} style={{ background: '#fff', borderStyle: 'dashed' }}>
+          <Tag onClick={this.showInput} style={{ background: 'var(--lh-surface)', borderStyle: 'dashed' }}>
             <Icon type="plus" /> {this.props.nodeBoolean ? 'New Node Tag' : 'New Disk Tag'}
           </Tag>
         )}

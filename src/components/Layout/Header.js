@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { Row, Col, Popover, Icon } from 'antd'
 import styles from './Header.less'
 import Menus from './Menu'
+import ThemeToggle from './ThemeToggle'
 import longhornLogo from '../../assets/images/longhorn-logo.svg'
 
 function Header({ isNavbar, menuPopoverVisible, location, switchMenuPopover }) {
@@ -38,6 +39,9 @@ function Header({ isNavbar, menuPopoverVisible, location, switchMenuPopover }) {
                 <Menus {...menusProps} />
               </Col>
         }
+        <Col className={styles.themeCol}>
+          <ThemeToggle />
+        </Col>
       </Row>
     </div>
   )
