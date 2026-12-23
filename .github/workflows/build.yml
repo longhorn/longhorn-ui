@@ -53,10 +53,41 @@ jobs:
         image_tag=${image_tag}
         EOF
 
+  # Build arm64 on a native runner: npm randomly hangs under QEMU emulation.
+  build_push_arm64_image:
+    name: Build and push ARM64 image
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 30
+    needs: build_info
+    if: ${{ (startsWith(github.ref, 'refs/heads/') || startsWith(github.ref, 'refs/tags/')) && github.repository == 'longhorn/longhorn-ui' }}
+    steps:
+    - name: Install make and git
+      run: sudo apt-get update && sudo apt-get -y install make git
+
+    - name: Checkout code
+      uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+    - name: Login to Docker Hub
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      with:
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Build and publish image
+      env:
+        REPO: docker.io/longhornio
+        TAG: ${{ needs.build_info.outputs.image_tag }}-arm64
+        TARGET_PLATFORMS: linux/arm64
+      run: make workflow-image-build-push
+
   build_push_image:
     name: Build and push image
     runs-on: cncf-ubuntu-16-64-x86
-    needs: build_info
+    timeout-minutes: 30
+    needs: [build_info, build_push_arm64_image]
     if: ${{ (startsWith(github.ref, 'refs/heads/') || startsWith(github.ref, 'refs/tags/')) && github.repository == 'longhorn/longhorn-ui' }}
     permissions:
       contents: read
@@ -70,9 +101,6 @@ jobs:
     - name: Install Cosign
       uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-    # For multi-platform support
-    - name: Set up QEMU
-      uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
@@ -85,10 +113,17 @@ jobs:
     - name: Build and publish image
       env:
         REPO: docker.io/longhornio
-        TAG: ${{ needs.build_info.outputs.image_tag }}
-        TARGET_PLATFORMS: linux/amd64,linux/arm64
-        IID_FILE: ${{ runner.temp }}/longhorn-ui.iid
+        TAG: ${{ needs.build_info.outputs.image_tag }}-amd64
+        TARGET_PLATFORMS: linux/amd64
       run: make workflow-image-build-push
+
+    - name: Create multi-arch image
+      env:
+        TAG: ${{ needs.build_info.outputs.image_tag }}
+        IID_FILE: ${{ runner.temp }}/longhorn-ui.iid
+      run: |
+        docker buildx imagetools create -t "${IMAGE}:${TAG}" "${IMAGE}:${TAG}-amd64" "${IMAGE}:${TAG}-arm64"
+        docker buildx imagetools inspect "${IMAGE}:${TAG}" --format '{{.Manifest.Digest}}' >"${IID_FILE}"
 
     # Sign the pushed image index by digest with keyless Cosign, following
     # harvester/harvester-actions publish-prime-image. --sign-container-identity
