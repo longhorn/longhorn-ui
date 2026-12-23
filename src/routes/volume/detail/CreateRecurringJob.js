@@ -48,7 +48,7 @@ const noRetain = (val) => {
 }
 
 // Tasks that support the age-based retention policy (system-backup isn't offered here).
-const AGE_BASED_TASKS = ['backup', 'snapshot']
+const AGE_BASED_TASKS = ['backup', 'snapshot', 'snapshot-group']
 
 const modal = ({
   item,
@@ -184,7 +184,7 @@ const modal = ({
     cronProps.onCronCancel()
   }
   const onChangeRetentionPolicy = (e) => {
-    // Age-based only supports backup / snapshot tasks here.
+    // Age-based only supports backup / snapshot / snapshot-group tasks here.
     if (e.target.value === 'age-based' && !AGE_BASED_TASKS.includes(getFieldValue('task'))) {
       setFieldsValue({ task: 'snapshot' })
     }
@@ -325,7 +325,7 @@ const modal = ({
   const showParametersField = getFieldValue('task') === 'backup' || getFieldValue('task') === 'backup-force-create'
   const retentionPolicy = getFieldValue('retentionPolicy') || (isEdit ? item.retentionPolicy : '') || 'count-based'
   const isAgeBased = retentionPolicy === 'age-based'
-  // Retention policy is only editable when the task is backup / snapshot.
+  // Retention policy is only editable when the task is backup / snapshot / snapshot-group.
   const canEditRetentionPolicy = AGE_BASED_TASKS.includes((getFieldValue('task') || '').replace('-force-create', ''))
   const initialRetainAge = parseRetainAge(isEdit ? item.retainAge : '')
   return (
@@ -373,9 +373,11 @@ const modal = ({
                       {isAgeBased ? [
                         <Option key="backup" value="backup">Backup</Option>,
                         <Option key="snapshot" value="snapshot">Snapshot</Option>,
+                        <Option key="snapshot-group" value="snapshot-group">Snapshot Group</Option>,
                       ] : [
                         <Option key="backup" value="backup">Backup</Option>,
                         <Option key="snapshot" value="snapshot">Snapshot</Option>,
+                        <Option key="snapshot-group" value="snapshot-group">Snapshot Group</Option>,
                         <Option key="snapshot-delete" value="snapshot-delete">Snapshot Delete</Option>,
                         <Option key="snapshot-cleanup" value="snapshot-cleanup">Snapshot Cleanup</Option>,
                         <Option key="filesystem-trim" value="filesystem-trim">Filesystem Trim</Option>,
