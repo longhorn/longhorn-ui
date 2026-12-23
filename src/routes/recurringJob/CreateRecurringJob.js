@@ -46,7 +46,7 @@ const noRetain = (val) => {
 }
 
 // Tasks that support the age-based retention policy.
-const AGE_BASED_TASKS = ['backup', 'snapshot', 'system-backup']
+const AGE_BASED_TASKS = ['backup', 'snapshot', 'system-backup', 'snapshot-group']
 
 const modal = ({
   item,
@@ -66,6 +66,7 @@ const modal = ({
   },
 }) => {
   const isSystemBackup = getFieldValue('task') === 'system-backup'
+  const isSnapshotGroup = getFieldValue('task') === 'snapshot-group'
 
   function handleOk() {
     validateFields((errors) => {
@@ -190,7 +191,7 @@ const modal = ({
   }
 
   const onChangeRetentionPolicy = (e) => {
-    // Age-based only supports backup / snapshot / system-backup tasks.
+    // Age-based only supports backup / snapshot / system-backup / snapshot-group tasks.
     if (e.target.value === 'age-based' && !AGE_BASED_TASKS.includes(getFieldValue('task'))) {
       setFieldsValue({ task: 'snapshot' })
     }
@@ -322,13 +323,13 @@ const modal = ({
   const disableAddDefaultGroup = getFieldValue('keys').some((k) => getFieldValue('groups')[k.index] === 'default')
   const isParametersValueRequired = !!getFieldValue('parametersKey')
   const showParametersField = getFieldValue('task') === 'backup' || getFieldValue('task') === 'backup-force-create' || isSystemBackup
-  const showConcurrency = !isSystemBackup
+  const showConcurrency = !isSystemBackup && !isSnapshotGroup
   const showGroup = !isSystemBackup
   const showLabels = !isSystemBackup
   const systemBackupParameterOptions = ['if-not-present', 'always', 'disabled']
   const retentionPolicy = getFieldValue('retentionPolicy') || (isEdit ? item.retentionPolicy : '') || 'count-based'
   const isAgeBased = retentionPolicy === 'age-based'
-  // Retention policy is only editable when the task is backup / snapshot / system-backup.
+  // Retention policy is only editable when the task is backup / snapshot / system-backup / snapshot-group.
   const canEditRetentionPolicy = AGE_BASED_TASKS.includes((getFieldValue('task') || '').replace('-force-create', ''))
   const initialRetainAge = parseRetainAge(isEdit ? item.retainAge : '')
 
@@ -375,10 +376,12 @@ const modal = ({
                 {isAgeBased ? [
                   <Option key="backup" value="backup">Backup</Option>,
                   <Option key="snapshot" value="snapshot">Snapshot</Option>,
+                  <Option key="snapshot-group" value="snapshot-group">Snapshot Group</Option>,
                   <Option key="system-backup" value="system-backup">System Backup</Option>,
                 ] : [
                   <Option key="backup" value="backup">Backup</Option>,
                   <Option key="snapshot" value="snapshot">Snapshot</Option>,
+                  <Option key="snapshot-group" value="snapshot-group">Snapshot Group</Option>,
                   <Option key="snapshot-delete" value="snapshot-delete">Snapshot Delete</Option>,
                   <Option key="snapshot-cleanup" value="snapshot-cleanup">Snapshot Cleanup</Option>,
                   <Option key="system-backup" value="system-backup">System Backup</Option>,
