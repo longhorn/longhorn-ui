@@ -138,7 +138,7 @@ const form = ({
           })(genInputItem(setting, val => onInputChange(fieldKey, val)))
         )}
 
-        <small style={{ color: '#7f868d', fontSize: 13 }}>
+        <small style={{ color: 'var(--lh-text-secondary)', fontSize: 13 }}>
           <ReactMarkdown className={styles.info} source={setting.definition.description} />
         </small>
       </FormItem>

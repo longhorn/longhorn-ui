@@ -1,0 +1,72 @@
+// Ant Design draws these from @primary-color or fixed grays, which are too dark
+// to read on a dark surface.
+:global([data-theme='dark']) {
+  :global {
+    .created,
+    .ant-pagination-item-active a,
+    .ant-pagination-item:hover a,
+    .ant-pagination-prev:hover .ant-pagination-item-link,
+    .ant-pagination-next:hover .ant-pagination-item-link,
+    .ant-spin,
+    .ant-btn-link,
+    .ant-select-dropdown-menu-item-selected .ant-select-selected-icon,
+    .ant-table-column-sorter-up.on,
+    .ant-table-column-sorter-down.on,
+    .ant-tabs-tab:hover,
+    .ant-steps-item-finish .ant-steps-icon,
+    .eventLogs .info {
+      color: var(--lh-primary);
+    }
+
+    .ant-spin-dot-item {
+      background-color: var(--lh-primary);
+    }
+
+    .ant-pagination-item-active,
+    .ant-pagination-item:hover,
+    .ant-checkbox-checked .ant-checkbox-inner,
+    .ant-checkbox-wrapper:hover .ant-checkbox-inner,
+    .ant-radio-checked .ant-radio-inner,
+    .ant-input:hover,
+    .ant-input:focus,
+    .ant-input-number:hover,
+    .ant-input-number-focused,
+    .ant-select-selection:hover,
+    .ant-select-focused .ant-select-selection {
+      border-color: var(--lh-primary);
+    }
+
+    .ant-radio-inner::after {
+      background-color: var(--lh-primary);
+    }
+
+    .ant-btn:not(.ant-btn-primary):not(.ant-btn-danger):not(.ant-btn-success):not(.ant-btn-link):not([disabled]) {
+      &:hover,
+      &:focus {
+        color: var(--lh-primary);
+        border-color: var(--lh-primary);
+      }
+    }
+
+    .has-error .ant-form-explain,
+    .has-error .ant-form-split {
+      color: #ff7875;
+    }
+
+    .ant-checkbox:not(.ant-checkbox-checked) .ant-checkbox-inner {
+      background-color: var(--lh-surface);
+    }
+
+    .ant-progress-inner {
+      background-color: var(--lh-border);
+    }
+
+    .ant-empty-image {
+      opacity: 0.4;
+    }
+
+    .ant-tooltip-inner {
+      background-color: #11151b;
+    }
+  }
+}

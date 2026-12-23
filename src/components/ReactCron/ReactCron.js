@@ -879,7 +879,7 @@ class ReactCron extends React.Component {
               </div>
               <div className="steps-content">{
                 steps[current].content == 'minutes'
-                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: '#fafafa', border: '1px dashed #e9e9e9' }}>
+                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: 'var(--lh-muted)', border: '1px dashed var(--lh-border)' }}>
                   <RadioGroup onChange={this.minutesOnChange} value={this.state.minutesValue}>
                     <Row>
                       <Col className={style.cronClo} span={24}>
@@ -921,7 +921,7 @@ class ReactCron extends React.Component {
                   </RadioGroup>
                 </div> : ''}
                 {steps[current].content == 'hour'
-                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: '#fafafa', border: '1px dashed #e9e9e9' }}>
+                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: 'var(--lh-muted)', border: '1px dashed var(--lh-border)' }}>
                   <RadioGroup onChange={this.hourOnChange} value={this.state.hourValue}>
                     <Row>
                       <Col className={style.cronClo} span={24}>
@@ -963,7 +963,7 @@ class ReactCron extends React.Component {
                   </RadioGroup>
                 </div> : ''}
                 {steps[current].content == 'day'
-                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: '#fafafa', border: '1px dashed #e9e9e9' }}>
+                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: 'var(--lh-muted)', border: '1px dashed var(--lh-border)' }}>
                   <RadioGroup onChange={this.dayOnChange} value={this.state.dayValue}>
                     <Row>
                       <Col className={style.cronClo} span={24}>
@@ -1075,7 +1075,7 @@ class ReactCron extends React.Component {
                   </RadioGroup>
                 </div> : ''}
                 {steps[current].content == 'month'
-                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: '#fafafa', border: '1px dashed #e9e9e9' }}>
+                  ? <div style={{ padding: '20px 0px 10px 20px', marginLeft: '110px', marginTop: '20px', background: 'var(--lh-muted)', border: '1px dashed var(--lh-border)' }}>
                   <RadioGroup onChange={this.monthOnChange} value={this.state.monthValue}>
                     <Row>
                       <Col className={style.cronClo} span={24}>
@@ -1141,7 +1141,7 @@ class ReactCron extends React.Component {
           ? <div style={{ padding: '10px', background: 'rgba(212, 75, 10, 0.2)' }}>
             <span>Cron expression format error</span>
           </div>
-          : <div style={{ padding: '10px', background: '#ebf2f6' }}>
+          : <div style={{ padding: '10px', background: 'var(--lh-hover)' }}>
             <span>{this.state.prettyCronText}</span>
           </div>
         }

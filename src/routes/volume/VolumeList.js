@@ -251,7 +251,7 @@ function list({
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {record.standby ? <Tooltip title={volumeRestoring(record) ? 'Disaster Recovery Volume restore in progress' : 'Disaster Recovery Volume'}>
               <div style={{ marginRight: '5px', display: 'flex', alignItems: 'center' }}>
-                <IconStandBackup fill={volumeRestoring(record) ? 'rgba(0, 0, 0, 0.25)' : '#00C1DE'} />
+                <IconStandBackup fill={volumeRestoring(record) ? 'var(--lh-text-disabled)' : '#00C1DE'} />
               </div>
             </Tooltip> : ''}
             {isSchedulingFailure(record) ? <Tooltip title={'The volume cannot be scheduled'}>

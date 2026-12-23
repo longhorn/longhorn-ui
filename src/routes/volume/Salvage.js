@@ -32,7 +32,7 @@ const Replica = ({ item, toggleSelect, selected, hosts }) => {
       </div>
       <div style={{ textAlign: 'center', marginTop: 15 }}>
         <h3>{(host && host.name) || 'N/A'}</h3>
-        <p style={{ color: 'gray' }}>Host</p>
+        <p style={{ color: 'var(--lh-text-secondary)' }}>Host</p>
       </div>
       <div style={{ textAlign: 'center', marginTop: 10 }} className="faulted">
         Failed At: {failedAt}

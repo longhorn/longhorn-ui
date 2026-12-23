@@ -308,7 +308,7 @@ class Snapshots extends React.Component {
     let purgeStatusEle = () => {
       if (purgeStatus.isPurging) {
         return (
-          <div style={{ position: 'absolute', top: 0, left: 0, background: 'rgba(255,255,255,.8)', width: '100%', height: '100%', zIndex: 20, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div style={{ position: 'absolute', top: 0, left: 0, background: 'var(--lh-overlay)', width: '100%', height: '100%', zIndex: 20, display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
             <Tooltip placement="top" title={purgeStatus.statusErrorMsg}>
               <Progress type="circle" format={percent => `Deleting ${percent}%`} strokeWidth={5} percent={purgeStatus.progress}></Progress>
             </Tooltip>
@@ -340,7 +340,7 @@ class Snapshots extends React.Component {
         </div>
         </div>}
         bordered={false}>
-        <div style={{ position: 'relative', top: '0', padding: '20px', backgroundColor: 'white', minHeight: '314px', overflow: 'auto' }}>
+        <div style={{ position: 'relative', top: '0', padding: '20px', backgroundColor: 'var(--lh-surface)', minHeight: '314px', overflow: 'auto' }}>
           {purgeStatusEle()}
           <div style={{ marginTop: '20px' }}>
             <Snapshot {...treeProps} onAction={this.onAction} ref="Snapshot" />

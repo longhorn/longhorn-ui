@@ -186,7 +186,7 @@ function SnapshotIcon(props, snapshotProps) {
         <div>
           <div className="tree-snapshot-icon" style={{ background: backgroundColor }}>
             <Icon className="snapshot-icon" type="camera" />
-            { backupStatusObject && backupStatusObject.progress > 0 && backupStatusObject.progress < 100 && !backupStatusHasError ? <div style={{ position: 'absolute', background: 'rgba(255,255,255,1)', top: '-5px', left: '-5px' }}>
+            { backupStatusObject && backupStatusObject.progress > 0 && backupStatusObject.progress < 100 && !backupStatusHasError ? <div style={{ position: 'absolute', background: 'var(--lh-surface)', top: '-5px', left: '-5px' }}>
                 <Progress type="circle" percent={backupStatusObject.progress} width={40} />
               </div> : ''
             }

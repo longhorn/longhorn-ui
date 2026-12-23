@@ -58,7 +58,7 @@
   .logoCol {
     padding: 10px 20px;
     height: 60px;
-    background: white;
+    background: var(--lh-surface);
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -69,11 +69,34 @@
       max-width: 100%;
       transform: translateY(1px);
     }
+
+    :global([data-theme='dark']) & img {
+      filter: brightness(1.6);
+    }
   }
 
   .menuCol {
     color: white;
     background-color: #0075a8;
+  }
+
+  .themeCol {
+    margin-left: auto;
+  }
+
+  .themeToggle {
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    border: 0;
+    color: white;
+    font-size: 18px;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(0,0,0,.15);
+    }
   }
 
   .popupMenuCol {

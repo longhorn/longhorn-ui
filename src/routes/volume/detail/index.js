@@ -637,7 +637,7 @@ function VolumeDetail({
   const bodyStyle = {
     bodyStyle: {
       height: 360,
-      background: '#fff',
+      background: 'var(--lh-surface)',
       overflowY: 'auto',
       padding: '0 25px',
     },
