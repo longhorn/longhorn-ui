@@ -15,7 +15,7 @@
     "antd": "3.26.20",
     "axios": "1.21.0",
     "classnames": "^2.2.5",
-    "cron-parser": "^2.11.0",
+    "cron-parser": "^5.10.1",
     "dva": "^2.4.1",
     "dva-loading": "^1.0.0",
     "history": "^4.7.2",
