@@ -39,7 +39,8 @@ export default {
           yield call(update, { ...found, value: payload[key] })
         }
       }
-      yield put({ type: 'query' })
+      // Wait for the saved values, so that the page can tell which changes the manager rejected.
+      yield put.resolve({ type: 'query' })
       yield put({ type: 'hideSaving' })
     },
     *startWS({
