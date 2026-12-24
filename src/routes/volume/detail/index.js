@@ -29,6 +29,7 @@ import EventList from './EventList'
 import SnapshotList from './SnapshotList'
 import CloneVolume from '../CloneVolume'
 import UpdateBackupTargetModal from '../UpdateBackupTargetModal'
+import UpdateBackupEncryptionSecretModal from '../UpdateBackupEncryptionSecretModal'
 import CreatePVAndPVCSingle from '../CreatePVAndPVCSingle'
 import ChangeVolumeModal from '../ChangeVolumeModal'
 import ExpansionVolumeSizeModal from '../ExpansionVolumeSizeModal'
@@ -49,6 +50,7 @@ import {
   getUpdateSnapshotDataIntegrityProps,
   getUpdateReplicaSoftAntiAffinityModalProps,
   getDetachHostModalProps,
+  getUpdateBackupEncryptionSecretModalProps,
   getUpdateSnapshotMaxCountModalProps,
   getUpdateSnapshotMaxSizeModalProps,
   getUpdateFreezeFilesystemForSnapshotModalProps,
@@ -161,6 +163,7 @@ function VolumeDetail({
     previousChecked,
     volumeCloneModalVisible,
     updateBackupTargetModalVisible,
+    updateBackupEncryptionSecretModalVisible,
     expansionVolumeSizeModalVisible,
     expansionVolumeSizeModalKey,
     updateDataLocalityModalVisible,
@@ -201,6 +204,7 @@ function VolumeDetail({
   const defaultDataLocalitySetting = settings.find(s => s.id === 'default-data-locality')
   const defaultSnapshotDataIntegritySetting = settings.find(s => s.id === 'snapshot-data-integrity')
   const snapshotWarningThresholdSetting = settings.find(s => s.id === 'snapshot-count-warning-threshold')
+  const backupEncryptionSecretSetting = settings.find(s => s.id === 'backup-encryption-secret')
   const engineUpgradePerNodeLimit = settings.find(s => s.id === 'concurrent-automatic-engine-upgrade-per-node-limit')
 
   const defaultDataLocalityOption = defaultDataLocalitySetting?.definition?.options || []
@@ -254,6 +258,7 @@ function VolumeDetail({
     snapshotModalState,
     engineImages,
     snapshotWarningThreshold: snapshotWarningThresholdSetting?.value,
+    defaultBackupEncryptionSecret: backupEncryptionSecretSetting?.value,
     currentBackingImage,
     hosts,
     clearBackupStatus() {
@@ -401,6 +406,14 @@ function VolumeDetail({
     showUpdateAccessMode(record) {
       dispatch({
         type: 'volume/showUpdateAccessMode',
+        payload: {
+          selected: record,
+        },
+      })
+    },
+    showUpdateBackupEncryptionSecretModal(record) {
+      dispatch({
+        type: 'volume/showUpdateBackupEncryptionSecretModal',
         payload: {
           selected: record,
         },
@@ -739,6 +752,8 @@ function VolumeDetail({
     },
   }
 
+  const updateBackupEncryptionSecretModalProps = getUpdateBackupEncryptionSecretModalProps(selectedVolume, updateBackupEncryptionSecretModalVisible, dispatch)
+
   const updateBackupTargetModalProps = {
     item: selectedVolume,
     visible: updateBackupTargetModalVisible,
@@ -845,6 +860,7 @@ function VolumeDetail({
           </Col>
         </Row>
         {updateBackupTargetModalVisible && <UpdateBackupTargetModal {...updateBackupTargetModalProps} />}
+        {updateBackupEncryptionSecretModalVisible && <UpdateBackupEncryptionSecretModal {...updateBackupEncryptionSecretModalProps} />}
         {volumeCloneModalVisible && <CloneVolume {...volumeCloneModalBySnapshotProps} />}
         {attachHostModalVisible && <AttachHost {...attachHostModalProps} />}
         {detachHostModalVisible && <DetachHost key={detachHostModalKey} {...detachHostModalProps} />}

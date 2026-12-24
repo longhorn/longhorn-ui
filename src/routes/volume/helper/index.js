@@ -489,6 +489,31 @@ export function getUpdateBackupTargetProps(volume, visible, backupTargets, dispa
   }
 }
 
+export function getUpdateBackupEncryptionSecretModalProps(volume, visible, dispatch) {
+  return {
+    item: volume,
+    visible,
+    onOk(v, url) {
+      dispatch({
+        type: 'volume/backupEncryptionSecretUpdate',
+        payload: {
+          params: v,
+          url,
+        },
+      })
+    },
+    onCancel() {
+      dispatch({
+        type: 'volume/hideUpdateBackupEncryptionSecretModal',
+      })
+      dispatch({
+        type: 'app/changeBlur',
+        payload: false,
+      })
+    },
+  }
+}
+
 export function getUpdateBulkBackupTargetProps(volumes, visible, backupTargets, dispatch) {
   return {
     items: volumes,

@@ -19,7 +19,7 @@ import ConditionTooltip from './ConditionTooltip'
 import { isVolumeImageUpgradable, isVolumeReplicaNotRedundancy, isVolumeRelicaLimited } from '../../../utils/filter'
 
 
-function VolumeInfo({ selectedVolume, snapshotModalState, engineImages, hosts, currentBackingImage, snapshotWarningThreshold }) {
+function VolumeInfo({ selectedVolume, snapshotModalState, engineImages, hosts, currentBackingImage, snapshotWarningThreshold, defaultBackupEncryptionSecret }) {
   let errorMsg = null
   const state = snapshotModalState
 
@@ -292,6 +292,10 @@ function VolumeInfo({ selectedVolume, snapshotModalState, engineImages, hosts, c
         {selectedVolume.backupTargetName || ''}
       </div>
       <div className={styles.row}>
+        <span className={styles.label}> Backup Encryption Secret:</span>
+        {selectedVolume.backupEncryptionSecret || (defaultBackupEncryptionSecret ? `${defaultBackupEncryptionSecret} (global setting)` : 'None')}
+      </div>
+      <div className={styles.row}>
         <span className={styles.label}> Backup Block Size:</span>
         {formatMib(selectedVolume.backupBlockSize)}
       </div>
@@ -484,6 +488,7 @@ VolumeInfo.propTypes = {
   snapshotModalState: PropTypes.bool,
   engineImages: PropTypes.array,
   snapshotWarningThreshold: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  defaultBackupEncryptionSecret: PropTypes.string,
   currentBackingImage: PropTypes.object,
   hosts: PropTypes.array,
 }

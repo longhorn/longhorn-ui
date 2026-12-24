@@ -87,6 +87,7 @@ const genOkData = (getFieldsValue, getFieldValue, volumeOptions) => {
     size: getSize(getFieldValue, volumeOptions),
     snapshotMaxSize: `${getFieldsValue().snapshotMaxSize}${getFieldsValue().snapshotSizeUnit}`,
   }
+  data.backupEncryptionSecret = data.backupEncryptionSecret.trim()
   if (data.dataSourceType) {
     delete data.dataSourceType
   }
@@ -510,6 +511,23 @@ const modal = ({
           })(<Select allowClear>
             { backupTargets.map(bt => <Option key={bt.name} disabled={bt.available === false} value={bt.name}>{bt.name}</Option>)}
           </Select>)}
+        </FormItem>
+        <FormItem
+          label={
+            <span>
+              Backup Encryption Secret
+              <span style={{ marginLeft: 4, marginRight: 4 }}>
+                <Tooltip title="The name of the Secret for encrypting backups. Leave empty to follow the global setting. This is separate from the Encrypted option, which encrypts the volume itself.">
+                  <Icon type="question-circle-o" />
+                </Tooltip>
+              </span>
+            </span>
+          }
+          {...formItemLayout}
+        >
+          {getFieldDecorator('backupEncryptionSecret', {
+            initialValue: '',
+          })(<Input placeholder="Secret name" />)}
         </FormItem>
         <FormItem label="Encrypted" {...formItemLayout}>
           {getFieldDecorator('encrypted', {

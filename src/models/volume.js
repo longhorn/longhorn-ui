@@ -53,6 +53,7 @@ export default {
     customColumnVisible: false,
     updateBackupTargetModalVisible: false,
     updateBulkBackupTargetModalVisible: false,
+    updateBackupEncryptionSecretModalVisible: false,
     volumeCloneModalVisible: false,
     updateDataLocalityModalVisible: false,
     updateSnapshotMaxCountModalVisible: false,
@@ -420,6 +421,13 @@ export default {
       payload,
     }, { call, put }) {
       yield put({ type: 'hideUpdateBackupTargetModal' })
+      yield call(execAction, payload.url, payload.params)
+      yield put({ type: 'query' })
+    },
+    *backupEncryptionSecretUpdate({
+      payload,
+    }, { call, put }) {
+      yield put({ type: 'hideUpdateBackupEncryptionSecretModal' })
       yield call(execAction, payload.url, payload.params)
       yield put({ type: 'query' })
     },
@@ -997,6 +1005,12 @@ export default {
     },
     showUpdateBackupTarget(state, action) {
       return { ...state, ...action.payload, updateBackupTargetModalVisible: true, updateBackupTargetModalKey: Math.random() }
+    },
+    showUpdateBackupEncryptionSecretModal(state, action) {
+      return { ...state, ...action.payload, updateBackupEncryptionSecretModalVisible: true }
+    },
+    hideUpdateBackupEncryptionSecretModal(state) {
+      return { ...state, updateBackupEncryptionSecretModalVisible: false }
     },
     showUpdateBulkBackupTarget(state, action) {
       return { ...state, ...action.payload, updateBulkBackupTargetModalVisible: true, updateBulkBackupTargetModalKey: Math.random() }

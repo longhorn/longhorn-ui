@@ -220,6 +220,18 @@ class List extends React.Component {
         },
       },
       {
+        title: 'Backup Encryption Secret',
+        dataIndex: 'backupEncryptionSecret',
+        key: 'backupEncryptionSecret',
+        width: 150,
+        sorter: (a, b) => sortTable(a, b, 'backupEncryptionSecret'),
+        render: (text) => {
+          return (
+            <div>{text}</div>
+          )
+        },
+      },
+      {
         title: 'Snapshot Name',
         dataIndex: 'snapshotName',
         key: 'snapshotName',
@@ -420,7 +432,7 @@ class List extends React.Component {
           simple
           pagination={pagination('backupPageSize')}
           rowKey={record => record.id}
-          scroll={{ x: 1550, y: dataSource.length > 0 ? this.state.height : 1 }}
+          scroll={{ x: 1700, y: dataSource.length > 0 ? this.state.height : 1 }}
         />
       </div>
     )

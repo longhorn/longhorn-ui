@@ -152,6 +152,18 @@ class List extends React.Component {
         },
       },
       {
+        title: 'Backup Encryption Secret',
+        dataIndex: 'backupEncryptionSecret',
+        key: 'backupEncryptionSecret',
+        width: 200,
+        sorter: (a, b) => sortTable(a, b, 'backupEncryptionSecret'),
+        render: (text) => {
+          return (
+            <div>{text}</div>
+          )
+        },
+      },
+      {
         title: 'Last Backup At',
         dataIndex: 'lastBackupAt',
         key: 'lastBackupAt',

@@ -36,6 +36,7 @@ import UpdateBulkFreezeFilesystemForSnapshotModal from './UpdateBulkFreezeFilesy
 import UpdateAccessMode from './UpdateAccessMode'
 import UpdateBackupTargetModal from './UpdateBackupTargetModal'
 import UpdateBulkBackupTargetModal from './UpdateBulkBackupTargetModal'
+import UpdateBackupEncryptionSecretModal from './UpdateBackupEncryptionSecretModal'
 import UpdateBulkAccessMode from './UpdateBulkAccessMode'
 import UpdateReplicaAutoBalanceModal from './UpdateReplicaAutoBalanceModal'
 import UpdateBulkDataLocality from './UpdateBulkDataLocality'
@@ -70,6 +71,7 @@ import {
   getUpdateBulkFreezeFilesystemForSnapshotModalProps,
   getUpdateBackupTargetProps,
   getUpdateBulkBackupTargetProps,
+  getUpdateBackupEncryptionSecretModalProps,
   getOfflineRebuildingModalProps,
   getReplicaRebuildingBandwidthLimitModalProps,
   getUblkParamsModalProps,
@@ -231,6 +233,7 @@ class Volume extends React.Component {
       updateBackupTargetModalKey,
       updateBulkBackupTargetModalVisible,
       updateBulkBackupTargetModalKey,
+      updateBackupEncryptionSecretModalVisible,
       isOfflineRebuildingModalVisible,
       isReplicaRebuildingBandwidthLimitModalVisible,
       ublkParamsField,
@@ -463,6 +466,14 @@ class Volume extends React.Component {
       showUpdateAccessMode(record) {
         dispatch({
           type: 'volume/showUpdateAccessMode',
+          payload: {
+            selected: record,
+          },
+        })
+      },
+      showUpdateBackupEncryptionSecretModal(record) {
+        dispatch({
+          type: 'volume/showUpdateBackupEncryptionSecretModal',
           payload: {
             selected: record,
           },
@@ -1376,6 +1387,7 @@ class Volume extends React.Component {
     const updateBulkDataLocalityModalProps = getUpdateBulkDataLocalityModalProps(selectedRows, updateBulkDataLocalityModalVisible, defaultDataLocalityOption, dispatch)
     const updateBackupTargetProps = getUpdateBackupTargetProps(selected, updateBackupTargetModalVisible, backupTargets, dispatch)
     const updateBulkBackupTargetModalProps = getUpdateBulkBackupTargetProps(selectedRows, updateBulkBackupTargetModalVisible, backupTargets, dispatch)
+    const updateBackupEncryptionSecretModalProps = getUpdateBackupEncryptionSecretModalProps(selected, updateBackupEncryptionSecretModalVisible, dispatch)
     const updateAccessModeModalProps = getUpdateAccessModeModalProps(selected, updateAccessModeModalVisible, dispatch)
     const updateBulkAccessModeModalProps = getUpdateBulkAccessModeModalProps(selectedRows, updateBulkAccessModeModalVisible, dispatch)
     const updateReplicaAutoBalanceModalProps = getUpdateReplicaAutoBalanceModalProps(selectedRows, updateReplicaAutoBalanceModalVisible, dispatch)
@@ -1461,6 +1473,7 @@ class Volume extends React.Component {
         {me.state.createBackModalVisible ? <CreateBackupModal key={me.state.createBackModalKey} {...createBackModalProps} /> : ''}
         {updateBackupTargetModalVisible ? <UpdateBackupTargetModal key={updateBackupTargetModalKey} {...updateBackupTargetProps} /> : ''}
         {updateBulkBackupTargetModalVisible ? <UpdateBulkBackupTargetModal key={updateBulkBackupTargetModalKey} {...updateBulkBackupTargetModalProps} /> : ''}
+        {updateBackupEncryptionSecretModalVisible ? <UpdateBackupEncryptionSecretModal {...updateBackupEncryptionSecretModalProps} /> : ''}
         {isOfflineRebuildingModalVisible ? <CommonModal key={isOfflineRebuildingModalVisible} {...offlineRebuildingModalProps} /> : null}
         {isReplicaRebuildingBandwidthLimitModalVisible ? <UpdateReplicaRebuildingBandwidthLimitModal key={isReplicaRebuildingBandwidthLimitModalVisible} {...replicaRebuildingBandwidthLimitModalProps} /> : null}
         {isUblkParamsModalVisible ? <UpdateUblkParamsModal key={isUblkParamsModalVisible} {...ublkParamsModalProps} /> : null}

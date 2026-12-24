@@ -34,6 +34,7 @@ export const ACTION_GROUPS = [
     title: 'Snapshot & Backup',
     keys: [
       'updateBackupTargetName', 'updateBulkBackupTarget',
+      'updateBackupEncryptionSecret',
       'updateSnapshotMaxCount',
       'updateSnapshotMaxSize',
       'updateFreezeFilesystemForSnapshot',

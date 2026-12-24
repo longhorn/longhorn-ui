@@ -27,6 +27,7 @@ function actions({
   showUpdateDataLocality,
   showUpdateAccessMode,
   showUpdateBackupTarget,
+  showUpdateBackupEncryptionSecretModal,
   showUpdateReplicaAutoBalanceModal,
   showUnmapMarkSnapChainRemovedModal,
   engineUpgradePerNodeLimit,
@@ -140,6 +141,9 @@ function actions({
         break
       case 'updateBackupTargetName':
         showUpdateBackupTarget(record)
+        break
+      case 'updateBackupEncryptionSecret':
+        showUpdateBackupEncryptionSecretModal(record)
         break
       case 'pvAndpvcCreate':
         createPVAndPVC(record)
@@ -269,6 +273,7 @@ function actions({
     { key: 'updateSnapshotDataIntegrity', name: 'Update Snapshot Data Integrity', disabled: false },
     createAction('updateAccessMode', 'Update Access Mode', [[selected.kubernetesStatus && selected.kubernetesStatus.pvStatus, 'The volume already has a PV'], [!canUpdateAccessMode(), UNSUPPORTED]]),
     { key: 'updateBackupTargetName', name: 'Update Backup Target' },
+    { key: 'updateBackupEncryptionSecret', name: 'Update Backup Encryption Secret' },
     createAction('updateReplicaAutoBalance', 'Update Replicas Auto Balance', [[!canUpdateReplicaAutoBalance(), UNSUPPORTED]]),
     { key: 'updateUnmapMarkSnapChainRemoved', name: 'Update Snapshots Removal During Trim', disabled: false },
     { key: 'updateReplicaSoftAntiAffinity', name: 'Update Replica Soft Anti Affinity', disabled: false },
@@ -357,6 +362,7 @@ actions.propTypes = {
   showCancelExpansionModal: PropTypes.func,
   showUpdateDataLocality: PropTypes.func,
   showUpdateAccessMode: PropTypes.func,
+  showUpdateBackupEncryptionSecretModal: PropTypes.func,
   showUpdateReplicaAutoBalanceModal: PropTypes.func,
   showUnmapMarkSnapChainRemovedModal: PropTypes.func,
   trimFilesystem: PropTypes.func,
