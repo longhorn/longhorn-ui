@@ -10,7 +10,7 @@ const modal = ({
   changedSettings,
 }) => {
   const modalOpts = {
-    title: 'Leave General Settings ?',
+    title: 'Leave Settings?',
     visible,
     onCancel,
     onOk,
