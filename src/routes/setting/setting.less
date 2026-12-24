@@ -1,67 +1,319 @@
-.wrapper{
+@import "../../assets/styles/vars.less";
+
+// The background of a table row under the pointer, in the other pages.
+@highlight: #ebf2f6;
+
+.spin {
+  height: 100%;
+
+  :global(.ant-spin-container) {
+    height: 100%;
+  }
+}
+
+.wrapper {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 200px);
+  height: 100%;
+  color: @heading-color;
+  font-size: 14px;
 
-  .setting {
-    max-height: fit-content;
-    overflow-y: auto;
+  h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 600;
+  }
 
-    :global .ant-input-group-addon {
-      text-transform: capitalize;
+  // A link follows the text of its line, and JSX drops the line break between the two.
+  :global(.ant-btn-link) {
+    height: auto;
+    margin-left: 8px;
+    padding: 0;
+    font-size: 13px;
+  }
+}
+
+.toolbar {
+  flex: none;
+  padding: 12px 20px;
+  border-bottom: 1px solid @color-border-base;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.nav {
+  flex: none;
+  width: 200px;
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid @color-border-base;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: @highlight;
     }
-    .fieldset {
-      border: 1px solid #f2f4f5;
-      position: relative;
-      margin: 24px 0px;
-      padding: 16px 16px 0 16px;
-      > .fieldsetLabel {
-        position: absolute;
-        top: 0;
-        left: 16px;
-        transform: translate(-8px, -50%);
-        text-transform: capitalize;
-        display: inline-block;
-        padding: 0 8px;
-        white-space: nowrap;
-        text-align: center;
-        font-weight: 600;
-        color: rgb(173, 172, 172);
-        font-size: 18px;
-        background-color: #ffffff;
-      }
-    }
-    .dangerZone {
-      border: 1px solid #f15354;
-      > .fieldsetLabel {
-        color: #f15354;
-      }
-      .description{
-        color: #f15354;
-        font-size: 14px;
-        font-weight: 600;
-      }
+  }
+
+  .tab {
+    min-height: 38px;
+    padding: 4px 12px;
+
+    > span:first-child {
+      flex: 1;
     }
 
-    .dataEngineLabel {
+    &.active {
+      background: @highlight;
+      color: @color-primary;
+      font-weight: 600;
+    }
+  }
+
+  .changedDot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: @color-warning-text;
+  }
+
+  .count {
+    color: @color-text;
+    font-size: 12px;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+  background: @background-color-base;
+
+  .result {
+    margin: -8px 0 12px;
+    color: @color-text;
+  }
+
+  // The colour of the dot that marks a tab with unsaved changes.
+  .hiddenChanges {
+    color: @color-warning-text;
+  }
+}
+
+.section {
+  margin-bottom: 16px;
+
+  .notice {
+    margin-bottom: 12px;
+  }
+}
+
+.card {
+  border: 1px solid @color-border-base;
+  border-radius: 3px;
+  background: #fff;
+
+  h3 {
+    margin: 0;
+    padding: 10px 20px;
+    border-bottom: 1px solid @color-border-base;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  // The red frame makes the Danger Zone stand out, also between the other categories of a search.
+  &.dangerZone {
+    border-color: @color-error;
+
+    h3 {
+      color: @color-danger-action;
+    }
+  }
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  padding: 14px 20px;
+
+  & + & {
+    border-top: 1px solid @color-border-base;
+  }
+
+  &.changed {
+    background: #fffaf0;
+  }
+
+  .itemInfo {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .itemValue {
+    flex: 0 1 300px;
+    min-width: 220px;
+  }
+
+  .description {
+    margin-top: 2px;
+    color: @color-text;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+
+    p, ul, ol {
+      margin-bottom: 8px;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    margin-bottom: 6px;
+  }
+
+  .engine {
+    flex: none;
+    width: 40px;
+    color: @color-text;
+    font-size: 13px;
+  }
+
+  .input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .readOnly {
+    overflow-wrap: anywhere;
+  }
+
+  // The values of a bool setting, next to each other and together as wide as the other inputs.
+  .segments {
+    display: flex;
+
+    :global(.ant-radio-button-wrapper) {
+      flex: 1;
+      overflow: hidden;
+      text-align: center;
+      text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 14px;
     }
 
-    .info {
-      p {
-        line-height: 1.4;
-        margin-bottom: 4px !important;
-      }
+    :global(.ant-radio-button-wrapper-checked) {
+      background: @highlight;
+      font-weight: 600;
+    }
+  }
 
-      ol, ul {
-        margin: 8px 0;
+  .hint {
+    color: @color-text;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
 
-        li {
-          line-height: 1.4;
-          margin-bottom: 4px !important;
-        }
-      }
+  .error {
+    color: @color-danger-action;
+    font-size: 12px;
+  }
+
+  .pending {
+    color: @color-warning-text;
+    font-size: 12px;
+  }
+}
+
+.itemName {
+  color: @heading-color;
+  font-weight: 600;
+}
+
+.footer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  padding: 10px 20px;
+  border-top: 1px solid @color-border-base;
+
+  .status {
+    flex: 1 1 200px;
+    color: @color-text;
+  }
+}
+
+.danger, .footer .status.danger {
+  color: @color-danger-action;
+}
+
+.review {
+  max-height: 60vh;
+  overflow-y: auto;
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .notice {
+    margin: 4px 0;
+  }
+
+  .reviewItem {
+    padding: 8px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid @color-border-base;
+    overflow-wrap: anywhere;
+
+    del {
+      color: @color-text;
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .body {
+    flex-direction: column;
+  }
+
+  .nav {
+    display: flex;
+    width: auto;
+    padding: 8px;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid @color-border-base;
+
+    .tab {
+      white-space: nowrap;
     }
   }
 }
