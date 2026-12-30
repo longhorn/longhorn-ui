@@ -98,7 +98,7 @@
     "mockjs": "^1.0.1-beta3",
     "open-browser-webpack-plugin": "0.0.5",
     "optimize-css-assets-webpack-plugin": "^5.0.1",
-    "pre-commit": "^1.2.2",
+    "pre-commit": "^2.0.0",
     "pro-download": "^1.0.1",
     "progress-bar-webpack-plugin": "^1.12.1",
     "redbox-react": "^1.5.0",
