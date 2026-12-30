@@ -3,8 +3,8 @@
     .ant-table {
       .ant-table-thead > tr > th {
         text-align: center;
-        background: #F5F8FA;
-        color: black;
+        background: var(--lh-muted);
+        color: var(--lh-heading);
       }
     }
   }
@@ -48,7 +48,7 @@
       }
     }
     .ant-table-tbody > tr:hover:not(.ant-table-expanded-row) > td {
-      background: #ebf2f6 !important;
+      background: var(--lh-hover) !important;
     }
     &.ant-table-small {
       .ant-table-thead > tr > th {
@@ -121,11 +121,11 @@
   }
 
   input[readOnly] {
-    background: rgba(236, 240, 241, 0.3);
-    color: #3d3d3d;
-    border: 1px solid #e5e5e5;;
+    background: var(--lh-muted);
+    color: var(--lh-heading);
+    border: 1px solid var(--lh-border);;
     &:hover, &:focus {
-      border: 1px solid #e5e5e5;;
+      border: 1px solid var(--lh-border);;
       outline: 0;
       box-shadow: none;
     }
@@ -153,12 +153,12 @@
       z-index: 1;
       margin-top: -1px;
       padding: 16px 16px;
-      color: rgba(0, 0, 0, 0.25);
+      color: var(--lh-text-disabled);
       font-size: 15px;
       text-align: center;
-      background: #fff;
-      border-top: 0px solid #f4f4f4;
-      border-bottom: 1px solid #f4f4f4;
+      background: var(--lh-surface);
+      border-top: 0px solid var(--lh-border-split);
+      border-bottom: 1px solid var(--lh-border-split);
       border-radius: 0 0 3px 3px;
     }
     .ant-table-placeholder {

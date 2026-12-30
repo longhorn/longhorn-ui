@@ -17,6 +17,15 @@
       background: #535353;
     }
   </style>
+  <script>
+    // Runs before the first paint so a dark page never flashes white.
+    (function () {
+      var saved = null
+      try { saved = JSON.parse(localStorage.getItem("_longhorn-ui_theme")) } catch (e) {}
+      var theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+      document.documentElement.setAttribute("data-theme", theme)
+    })()
+  </script>
 </head>
 
 <body>

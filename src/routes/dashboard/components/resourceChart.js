@@ -97,7 +97,7 @@ class ResourceChart extends React.Component {
             {
               data.map((entry, index) => <Cell className={classnames({ [styles.clickable]: clickable })} strokeWidth={0} key={entry.name} fill={colors[index % colors.length]} />)
             }
-            <Label position="center" dy={-20} style={{ fontSize: '36px', fontWeight: 600, fill: '#707070' }}>
+            <Label position="center" dy={-20} style={{ fontSize: '36px', fontWeight: 600, fill: 'var(--lh-text)' }}>
               {title}
             </Label>
             <Label position="center" dy={20} style={{ fill: '#99a3a8' }}>

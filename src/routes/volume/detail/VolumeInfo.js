@@ -78,7 +78,7 @@ function VolumeInfo({ selectedVolume, snapshotModalState, engineImages, hosts, c
   if (selectedVolume.kubernetesStatus.workloadsStatus) {
     podList = selectedVolume.kubernetesStatus.workloadsStatus.map((item, index) => {
       return (
-        <div key={index} style={{ border: '1px solid #f4f4f4', marginBottom: '10px' }}>
+        <div key={index} style={{ border: '1px solid var(--lh-border-split)', marginBottom: '10px' }}>
           <div className={styles.row}>
             <span className={styles.label}>{selectedVolume.kubernetesStatus.lastPodRefAt ? 'Last ' : ''} Pod Name:</span>
             {item.podName}
@@ -301,7 +301,7 @@ function VolumeInfo({ selectedVolume, snapshotModalState, engineImages, hosts, c
       </div>
       {!selectedVolume.disableFrontend ? <div className={styles.row}>
         <span className={styles.label}> Attached Node &amp; Endpoint:</span>
-        {selectedVolume.controllers ? selectedVolume.controllers.filter(item => item.hostId !== '' && item.endpoint !== '').map(item => <div style={{ fontFamily: 'monospace', margin: '2px 0px' }} key={item.hostId}>{item.hostId} <br /> <span style={{ backgroundColor: '#f2f4f5' }}> {item.endpoint} </span></div>) : ''}
+        {selectedVolume.controllers ? selectedVolume.controllers.filter(item => item.hostId !== '' && item.endpoint !== '').map(item => <div style={{ fontFamily: 'monospace', margin: '2px 0px' }} key={item.hostId}>{item.hostId} <br /> <span style={{ backgroundColor: 'var(--lh-muted-strong)' }}> {item.endpoint} </span></div>) : ''}
       </div> : <div className={styles.row}>
         <span className={styles.label}> Attached Node:</span>
         {selectedVolume.controllers ? selectedVolume.controllers.filter(item => item.hostId !== '').map(item => <div style={{ fontFamily: 'monospace', margin: '2px 0px' }} key={item.hostId}>{item.hostId}</div>) : ''}
@@ -402,7 +402,7 @@ function VolumeInfo({ selectedVolume, snapshotModalState, engineImages, hosts, c
           {renderLabelTooltip('Manages the engine/replica instances’ life cycle on the node.')}
           <span>:</span>
         </span>
-        {selectedVolume.controllers ? selectedVolume.controllers.filter(item => item.instanceManagerName !== '').map(item => <div key={item.hostId} style={{ fontFamily: 'monospace', margin: '2px 0px' }}> <span style={{ backgroundColor: '#f2f4f5' }}> {item.instanceManagerName} </span></div>) : ''}
+        {selectedVolume.controllers ? selectedVolume.controllers.filter(item => item.instanceManagerName !== '').map(item => <div key={item.hostId} style={{ fontFamily: 'monospace', margin: '2px 0px' }}> <span style={{ backgroundColor: 'var(--lh-muted-strong)' }}> {item.instanceManagerName} </span></div>) : ''}
       </div>
       <div className={styles.row}>
         <span className={styles.label}> Allow Snapshots Removal During Trim:</span>

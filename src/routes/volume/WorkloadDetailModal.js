@@ -27,7 +27,7 @@ const modal = ({
 
   const CardItem = filteredPodList.map((ele) => {
     return (
-      <div style={{ width: '100%', border: '1px solid #f4f4f4', padding: 24, marginRight: 5, marginBottom: 10 }} key={`${ele.workloadName || ''}:${ele.podName || ''}`}>
+      <div style={{ width: '100%', border: '1px solid var(--lh-border-split)', padding: 24, marginRight: 5, marginBottom: 10 }} key={`${ele.workloadName || ''}:${ele.podName || ''}`}>
         {item.snapshotCreated ? <div style={{ marginBottom: '10px' }}> <b>Created Time</b> : {formatDate(item.snapshotCreated)}</div> : ''}
         <div> {item.lastPodRefAt ? <div><b>Last time used by Pod</b> : {formatDate(item.lastPodRefAt)}</div> : ''}</div>
         <div style={{ marginTop: item.lastPodRefAt ? '10px' : '0px' }}> <b>{item.lastPodRefAt ? 'Last ' : ''}Workload Name</b> : {ele.workloadName}</div>
@@ -44,21 +44,21 @@ const modal = ({
         <div style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
           <Input
             allowClear
-            prefix={<Icon type="search" style={{ color: 'rgba(0,0,0,.25)' }} />}
+            prefix={<Icon type="search" style={{ color: 'var(--lh-text-disabled)' }} />}
             placeholder="Filter by pod or workload name"
             value={podFilter}
             onChange={(e) => setPodFilter(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.nativeEvent.stopImmediatePropagation() } }}
             style={{ width: 300 }}
           />
-          <span style={{ marginLeft: 10, color: '#666' }}>{filteredPodList.length} / {podList.length} pods</span>
+          <span style={{ marginLeft: 10, color: 'var(--lh-text)' }}>{filteredPodList.length} / {podList.length} pods</span>
         </div>
       ) : ''}
       <div style={{ width: '100%', maxHeight: '60vh', overflow: 'auto' }}>
         <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
           {CardItem}
         </div>
-        {keyword && !filteredPodList.length ? <div style={{ color: '#666', textAlign: 'center', padding: 24 }}>No pods match the filter</div> : ''}
+        {keyword && !filteredPodList.length ? <div style={{ color: 'var(--lh-text)', textAlign: 'center', padding: 24 }}>No pods match the filter</div> : ''}
       </div>
     </ModalBlur>
   )

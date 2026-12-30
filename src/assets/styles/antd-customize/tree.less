@@ -11,10 +11,10 @@
 
     }
     .ant-tree-node-selected {
-      background-color: #fff !important;
+      background-color: var(--lh-surface) !important;
     }
     .ant-tree-node-content-wrapper:hover {
-      background-color: #fff !important;
+      background-color: var(--lh-surface) !important;
     }
     .ant-tree-treenode-disabled{
       >a {
@@ -118,7 +118,7 @@
         display: block;
         width: 2px;
         height: ~"calc(100% - 64px)";
-        border-left: 2px solid #ecf0f1;
+        border-left: 2px solid var(--lh-border);
         position: absolute;
         top: 40px;
         left: -(@treeNodeGap - 18) !important;
@@ -147,11 +147,11 @@
         position: relative;
         top: 0;
         z-index: 2;
-        background: white;
+        background: var(--lh-surface);
         padding: 10px 5px;
         height: 56px;
         &.ant-tree-node-selected{
-          background-color: #cfdfe9;
+          background-color: var(--lh-hover);
         }
       }
     }
@@ -171,7 +171,7 @@
           display: block;
           width: @treeNodeGap - 2px;
           height: 2px;
-          border-top: 2px solid #ecf0f1;
+          border-top: 2px solid var(--lh-border);
           position: absolute;
           top: 28px;
           z-index: 0;
@@ -182,7 +182,7 @@
           display: block;
           width: 2px;
           height: ~"calc(100% - 64px)";
-          border-left: 2px solid #ecf0f1;
+          border-left: 2px solid var(--lh-border);
           position: absolute;
           top: 40px;
           left: -(@treeNodeGap - 18) !important;
@@ -198,7 +198,7 @@
         display: block;
         width: 2px;
         height: ~"calc(100% - 57px)";
-        border-left: 2px solid #ecf0f1;
+        border-left: 2px solid var(--lh-border);
         position: absolute;
         top: 28px;
         left: -(@treeNodeGap - 20px);
